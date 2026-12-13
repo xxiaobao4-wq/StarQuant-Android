@@ -37,7 +37,7 @@ jobs:
           root = pathlib.Path(sys.argv[1])
           gradle_file = root / "app" / "build.gradle.kts"
           source = gradle_file.read_text()
-          updated, count = re.subn(r'(minSdk(?:Version)?\\s*=\\s*)23\\b', r'\\g<1>24', source)
+          updated, count = re.subn(r'(minSdk(?:Version)?\s*=\s*)23\b', r'\g<1>24', source)
           if count == 0:
               raise SystemExit("Could not locate minSdk=23 in app/build.gradle.kts")
           gradle_file.write_text(updated)
