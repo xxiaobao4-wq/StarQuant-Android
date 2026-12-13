@@ -32,6 +32,17 @@ jobs:
           unzip -q StarQuant-Android-LocalAI-Project.zip -d build-src
           PROJECT_DIR="$(find build-src -name settings.gradle.kts -print -quit | xargs dirname)"
           test -n "$PROJECT_DIR" && test -f "$PROJECT_DIR/app/build.gradle.kts"
+          python3 - "$PROJECT_DIR" <<'PY'
+          import pathlib, re, sys
+          root = pathlib.Path(sys.argv[1])
+          gradle_file = root / "app" / "build.gradle.kts"
+          source = gradle_file.read_text()
+          updated, count = re.subn(r'(minSdk(?:Version)?\\s*=\\s*)23\\b', r'\\g<1>24', source)
+          if count == 0:
+              raise SystemExit("Could not locate minSdk=23 in app/build.gradle.kts")
+          gradle_file.write_text(updated)
+          print(f"Updated minSdk to 24 ({count} setting(s))")
+          PY
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
       - uses: gradle/actions/setup-gradle@v4
       - name: Build APK
