@@ -40,13 +40,13 @@ jobs:
           root = pathlib.Path(sys.argv[1])
           gradle_file = root / "app" / "build.gradle.kts"
           source = gradle_file.read_text()
-          source, n = re.subn(r'(minSdk(?:Version)?\\s*=\\s*)23\\b', r'\\g<1>24', source)
-          if n == 0 and not re.search(r'minSdk(?:Version)?\\s*=\\s*24\\b', source):
+          source, n = re.subn(r'(minSdk(?:Version)?\s*=\s*)23\b', r'\g<1>24', source)
+          if n == 0 and not re.search(r'minSdk(?:Version)?\s*=\s*24\b', source):
               raise SystemExit("Missing minSdk declaration")
           if "sourceCompatibility = JavaVersion.VERSION_17" not in source:
-              source = re.sub(r'(android\\s*\\{)', r'\\1\\n    compileOptions {\\n        sourceCompatibility = JavaVersion.VERSION_17\\n        targetCompatibility = JavaVersion.VERSION_17\\n    }', source, count=1)
+              source = re.sub(r'(android\s*\{)', r'\1\n    compileOptions {\n        sourceCompatibility = JavaVersion.VERSION_17\n        targetCompatibility = JavaVersion.VERSION_17\n    }', source, count=1)
           if 'jvmTarget = "17"' not in source:
-              source = re.sub(r'(android\\s*\\{)', r'\\1\\n    kotlinOptions {\\n        jvmTarget = "17"\\n    }', source, count=1)
+              source = re.sub(r'(android\s*\{)', r'\1\n    kotlinOptions {\n        jvmTarget = "17"\n    }', source, count=1)
           gradle_file.write_text(source)
           html_file = root / "app" / "src" / "main" / "assets" / "index.html"
           html = html_file.read_text()
@@ -85,7 +85,7 @@ jobs:
           if count != 1: raise SystemExit("Could not patch Android AI bridge in HTML")
           html = html.replace("本地模型尚未安装 · 点右上角 ⚙ 导入兼容的 .task 模型", "AI 模型尚未安装 · 点右上角 ⚙ 下载免费模型（约 547 MB）")
           html = html.replace("你好，我是 StarQuant 本地 AI。模型安装后，我可以在手机本机回答问题，不需要 API Key，也不按聊天次数收费。", "你好，我是 StarQuant 本地 AI。首次使用请先下载约 547 MB 的模型，安装后即可离线对话。")
-          pattern = r"\\$\\('sqV31AIConfig'\\)\\.addEventListener\\('click',async\\(\\)=>\\{.*?\\}\\);"
+          pattern = r"\$\('sqV31AIConfig'\)\.addEventListener\('click',async\(\)=>\{.*?\}\);"
           handler = """$('sqV31AIConfig').addEventListener('click',async()=>{const api=nativeAI();if(!api||!api.getStatus){status.textContent='请安装 StarQuant Android APK。网页预览无法调用手机本地 AI 引擎。';return}try{const s=await api.getStatus();if(s.installed){status.textContent='本地 AI 模型已安装（约 547 MB），可以离线使用。';return}if(!confirm('现在下载免费的 Qwen2.5 本地 AI 模型吗？约 547 MB，建议使用 Wi-Fi。下载完成后无需网络即可聊天。'))return;status.textContent='准备下载 AI 模型…';$('sqV31AIConfig').disabled=true;await api.downloadModel();status.textContent='AI 模型安装完成，可以开始聊天！';}catch(err){status.textContent='AI 模型未安装：'+(err.message||'下载失败，请重试');}finally{$('sqV31AIConfig').disabled=false}});"""
           html, count = re.subn(pattern, lambda _: handler, html, count=1, flags=re.S)
           if count != 1: raise SystemExit("Could not patch AI model download button")
