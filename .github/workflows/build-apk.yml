@@ -38,10 +38,19 @@ jobs:
           gradle_file = root / "app" / "build.gradle.kts"
           source = gradle_file.read_text()
           updated, count = re.subn(r'(minSdk(?:Version)?\s*=\s*)23\b', r'\g<1>24', source)
-          if count == 0:
-              raise SystemExit("Could not locate minSdk=23 in app/build.gradle.kts")
+          if count == 0 and not re.search(r'minSdk(?:Version)?\s*=\s*24\b', source):
+              raise SystemExit("Could not locate minSdk setting in app/build.gradle.kts")
+          # Align Java bytecode target with the Kotlin JVM 17 target.
+          if "sourceCompatibility = JavaVersion.VERSION_17" not in updated:
+              updated, android_count = re.subn(
+                  r'(android\s*\{)',
+                  r'\1\n    compileOptions {\n        sourceCompatibility = JavaVersion.VERSION_17\n        targetCompatibility = JavaVersion.VERSION_17\n    }',
+                  updated, count=1
+              )
+              if android_count == 0:
+                  raise SystemExit("Could not locate android { block in app/build.gradle.kts")
           gradle_file.write_text(updated)
-          print(f"Updated minSdk to 24 ({count} setting(s))")
+          print(f"Configured minSdk 24 and Java 17 compatibility (minSdk updates: {count})")
           PY
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
       - uses: gradle/actions/setup-gradle@v4
