@@ -9,7 +9,7 @@ on:
       - '.github/workflows/build-apk.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -82,7 +82,7 @@ jobs:
               sendMessage: ({message, history}) => call('generate', message, JSON.stringify(history || []))
             };
           })();
-          </script>'''
+          </script>''';
           html, count = re.subn(r'<script id="starquant-android-local-ai-adapter">.*?</script>', adapter, html, count=1, flags=re.S)
           if count != 1: raise SystemExit("Could not patch Android AI bridge in HTML")
           html = html.replace("本地模型尚未安装 · 点右上角 ⚙ 导入兼容的 .task 模型", "AI 模型尚未安装 · 点右上角 ⚙ 下载免费模型（约 547 MB）")
@@ -108,3 +108,12 @@ jobs:
           path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
+      - name: Publish direct APK download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v32.1-fixed-20261213
+          name: StarQuant V32.1 Fixed
+          body: "StarQuant V32.1 Android APK. First launch requires downloading the local AI model (about 547 MB)."
+          files: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
+          fail_on_unmatched_files: true
+          make_latest: true
