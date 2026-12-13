@@ -95,6 +95,8 @@ jobs:
           print("Patched Android bridge, model download flow, Java/Kotlin 17 and minSdk 24")
           PY
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+      - name: Move Market World and AI into normal navigation
+        run: python3 android-patch/ui-navigation.py "$PROJECT_DIR"
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
