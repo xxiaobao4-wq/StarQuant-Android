@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#05070d">
-<title>StarQuant V32 · 星耀证券</title>
+<title>StarQuant V27.2 FULLSCREEN COMMUNITY FIX · 星耀证券</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{
@@ -997,8 +997,7 @@ details.core-fold{background:#fff!important;border-color:#e2eaf3!important}.core
 .core-row{border-bottom-color:#e9eef5!important}.core-name{color:#344a67!important}.user-vip{color:#553b09!important}.empty{color:#8a98aa!important}
 .market-search{display:flex;align-items:center;gap:9px;margin:0 0 8px;padding:0 11px;border:1px solid #dce6f1;background:#f8fafd;border-radius:11px;color:#6e88a5}
 .market-search span{font-size:21px}.market-search .input{border:0!important;background:transparent!important;box-shadow:none!important;padding-left:0}
-.withdraw-history{margin-top:20px;padding-top:16px;border-top:1px solid #e7edf4}.history-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
-.history-heading b{font-size:13px;color:#213955}.history-heading span{font-size:9px;letter-spacing:.13em;color:#93a1b3;font-weight:800}
+.withdraw-history{margin-top:20px;padding-top:16px;border-top:1px solid #e7edf4}.history-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.history-heading b{font-size:13px;color:#213955}.history-heading span{font-size:9px;letter-spacing:.13em;color:#93a1b3;font-weight:800}
 .withdraw-item{display:flex;align-items:center;gap:10px;padding:12px 2px;border-bottom:1px solid #edf1f6}
 .withdraw-icon{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#edf5ff;color:#267ac1;font-size:17px;font-weight:800;flex:none}
 .withdraw-main{min-width:0;flex:1}.withdraw-main b{display:block;font-size:13px;color:#243b59;font-variant-numeric:tabular-nums}
@@ -1997,8 +1996,7 @@ hr,.divider{border-color:var(--sq-line)!important}
       <div class="v9-panel"><div class="v9-panel-head"><b>资产变化趋势</b><span>本机账户历史快照</span></div><canvas id="v9AssetHistory" width="900" height="250" aria-label="资产变化趋势图"></canvas><div class="history-footnote">账户净值变化会在使用期间自动记录。</div></div>
       <div class="v9-panel"><div class="v9-panel-head"><b>资产分布</b><span>按当前持仓市值</span></div><div id="v9Allocation" class="v9-allocation"><div class="empty">登录并建立持仓后显示分布</div></div></div>
       <div class="v9-panel"><div class="v9-panel-head"><b>持仓明细</b><span>实时估值</span></div><div id="v9Positions"></div></div>
-      <div class="v9-panel"><div class="v9-panel-head"><b>账户活动摘要</b><span>最近记录</span></div><div id="v9Activity"></div></div>
-    </div>
+      <div class="v9-panel"><div class="v9-panel-head"><b>账户活动摘要</b><span>最近记录</span></div><div id="v9Activity"></div></div>    </div>
 
     <!-- V9 自选清单 -->
     <div class="card page-card" data-pages="watchlist">
@@ -2997,8 +2995,7 @@ function updateHeader(){
 
 /* ===================== 账户 ===================== */
 function renderAuth(){
-  const form = $("authForm");
-  const prof = $("authProfile");
+  const form = $("authForm");  const prof = $("authProfile");
 
   if(!currentUser){
     document.querySelector(".app").classList.remove("authenticated");
@@ -3997,8 +3994,7 @@ const activityList = [
   },
   {
     id:"act005", icon:"🔥", title:"清仓冲刺福利", desc:"使用过一键清仓后解锁，奖励 +RM 500",
-    check: function(){
-      return getRec().__cleared ? { ok:true } : { ok:false, msg:"需先使用一键清仓" };
+    check: function(){      return getRec().__cleared ? { ok:true } : { ok:false, msg:"需先使用一键清仓" };
     },
     grant: function(){ grantCash(500, "清仓冲刺福利"); }
   },
@@ -4997,8 +4993,7 @@ setInterval(function(){if(window.__starquantPage==="detail")renderStockDetail();
       const item=groupMessageQueue.shift();
       if(item){
         groupQueueDispatching=true;
-        try{groupSay(item.name,item.role,item.text,false,item.replyTo||'',item.kind||'');}
-        finally{groupQueueDispatching=false;}
+        try{groupSay(item.name,item.role,item.text,false,item.replyTo||'',item.kind||'');}        finally{groupQueueDispatching=false;}
       }
       if(groupMessageQueue.length)scheduleGroupQueue();
     },groupDelay());
@@ -5997,8 +5992,7 @@ for(let round=0;round<10;round++){
     eventBank.push({group:base.group,bias:base.bias,title:base.title+' · '+['后续观察','市场跟进','影响评估','资金反应','行业观察','第二轮解读','最新进展','风险跟踪','趋势观察','持续关注'][round],detail:base.detail+'；'+angle+'。',lo:base.lo,hi:base.hi,key:base.key+'-v'+round});
   }
 }
-// 每只股票独立拥有至少 100 条专属事件；事件标题与描述均带有该股票的情景编号。
-const perStockEventBank={};
+// 每只股票独立拥有至少 100 条专属事件；事件标题与描述均带有该股票的情景编号。const perStockEventBank={};
 const stockEventAngles=['订单兑现进度','季度业绩跟踪','机构持仓变化','客户需求反馈','产品交付情况','现金流观察','市场份额变化','管理层执行进度','供应链最新情况','估值预期调整'];
 const stockEventSuffix=['初步消息','盘中跟进','最新进展','市场解读','机构观察','交易员关注','后续评估','风险提示','行业反馈','深度追踪'];
 const stockListForEvents=market();
@@ -6997,8 +6991,7 @@ const user=()=>{try{return window.__SQ_GET_CURRENT_USER?.()||'guest'}catch(e){re
 const orderKey=()=>`sq_v19_orders_${encodeURIComponent(user())}`;
 const EVENT_KEY='sq_v19_market_events_v1',TAPE_KEY='sq_v19_trade_tape_v1',HALT_KEY='sq_v19_halts_v1';
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')??d}catch(e){return d}};
-const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
-let activeOrderUser=user();
+const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};let activeOrderUser=user();
 let orders=read(orderKey(),[]),tape=read(TAPE_KEY,[]),events=read(EVENT_KEY,[]),halts=read(HALT_KEY,{}),lastPrices={};
 function cleanOrders(v){return Array.isArray(v)?v.filter(o=>o&&typeof o==='object'&&o.id&&o.asset&&Number(o.qty)>0&&Number(o.price)>0).map(o=>({...o,busy:false})):[];}
 orders=cleanOrders(orders);
@@ -7997,8 +7990,7 @@ overlay.classList.remove('open');panel.classList.remove('open');panel.style.disp
 #sqIGOverlay .sq-chat-messages .sq-chat-bubble,#sqIGOverlay .sq-group-msg,#sqIGOverlay #sqFriendFeed>*{max-width:100%!important;min-width:0!important}
 #sqIGOverlay .sq-group-msg img.sq-chat-photo,#sqIGOverlay .sq-chat-messages img,#sqIGOverlay #sqFriendFeed img{display:block!important;width:min(100%,680px)!important;max-width:100%!important;height:auto!important;max-height:62dvh!important;object-fit:contain!important;border-radius:14px!important;margin-top:9px!important}
 #sqIGOverlay #sqChatGroupView .sq-group-msg{width:100%!important;max-width:100%!important;margin:0 0 12px!important}
-#sqIGOverlay #sqFriendFeed>*{width:100%!important;max-width:100%!important}
-#sqIGOverlay #sqSocialFeedView{height:100%!important;min-height:0!important}
+#sqIGOverlay #sqFriendFeed>*{width:100%!important;max-width:100%!important}#sqIGOverlay #sqSocialFeedView{height:100%!important;min-height:0!important}
 @media(max-width:700px){
  #sqIGOverlay .sq-chat-messages,#sqIGOverlay .sq-chat-group-feed,#sqIGOverlay #sqFriendFeed{padding:14px 10px 20px!important}
  #sqIGOverlay .sq-group-msg img.sq-chat-photo,#sqIGOverlay .sq-chat-messages img,#sqIGOverlay #sqFriendFeed img{width:100%!important;max-height:64dvh!important}
@@ -8121,274 +8113,6 @@ window.addEventListener('storage',e=>{if(e.key===key())paint()});document.addEve
  #sqIGOverlay #sqChatMessages .sq-chat-bubble,#sqIGOverlay #sqFriendFeed .sq-chat-bubble,#sqIGOverlay #sqChatGroupFeed .sq-group-bubble,#sqIGOverlay #sqChatGroupFeed .sq-group-text{font-size:13px!important;line-height:1.38!important;}
 }
 </style>
-
-
-<style id="sq-v28-world-style">
-#sqV28Launcher{position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:2147483000;border:1px solid #45658e;border-radius:999px;padding:11px 15px;background:linear-gradient(135deg,#1c4775,#30265f);color:#fff;font-weight:800;font-size:13px;box-shadow:0 8px 26px #0009}
-#sqV28World{position:fixed;inset:0;z-index:2147483640;display:none;flex-direction:column;background:#080e18;color:#edf3ff;font-family:inherit;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
-#sqV28World.open{display:flex}#sqV28World .v28head{display:flex;align-items:center;gap:10px;padding:13px 15px;background:#0d1726;border-bottom:1px solid #26364b}#sqV28World .v28head strong{font-size:18px}#sqV28World .v28head button{margin-left:auto;background:none;border:0;color:white;font-size:27px}
-#sqV28World .v28scroll{overflow:auto;min-height:0;flex:1;padding:13px;overscroll-behavior:contain}#sqV28World .v28hero{padding:17px;border-radius:17px;background:linear-gradient(130deg,#163b61,#29204e);margin-bottom:13px}#sqV28World .v28hero small{color:#c4d7f3}#sqV28World .v28grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}#sqV28World .v28card{background:#111e2e;border:1px solid #263950;border-radius:13px;padding:12px;min-width:0}#sqV28World .v28card h3{font-size:14px;margin-bottom:7px}#sqV28World .v28muted{font-size:11px;color:#93a6bf}#sqV28World button.v28action{border:1px solid #385578;background:#1b3450;color:#eaf3ff;padding:8px 10px;border-radius:9px;font-size:12px;margin:4px 4px 0 0}#sqV28World input,#sqV28World textarea,#sqV28World select{width:100%;min-width:0;border:1px solid #344b66;background:#0b1522;color:#f1f5ff;border-radius:9px;padding:10px;font:inherit;font-size:13px;margin:5px 0}#sqV28World textarea{min-height:66px;resize:vertical}#sqV28World .v28row{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #26364b;font-size:13px}#sqV28World .v28tag{font-size:10px;border-radius:20px;background:#203c59;padding:3px 7px;color:#b9dcff}#sqV28World .v28positive{color:#26d7a2}#sqV28World .v28negative{color:#ff7188}#sqV28World .v28section{margin:15px 0}#sqV28World .v28section>h2{font-size:16px;margin:0 0 8px}#sqV28World .v28item{background:#101b2a;border-radius:11px;padding:10px;margin:7px 0;font-size:13px;line-height:1.55}
-@media(max-width:420px){#sqV28World .v28grid{grid-template-columns:1fr}#sqV28Launcher{bottom:calc(12px + env(safe-area-inset-bottom))}}
-</style>
-<button id="sqV28Launcher" type="button">✦ 市场世界</button>
-<section id="sqV28World" aria-label="StarQuant 市场世界">
- <header class="v28head"><strong>✦ StarQuant 市场世界</strong><span class="v28tag">社区扩展中心</span><button id="sqV28Close" aria-label="关闭">×</button></header>
- <div class="v28scroll">
-  <div class="v28hero"><small>STARQUANT COMMUNITY · WORLD</small><h2 style="font-size:22px;margin:5px 0">市场不只看价格，也看每个人的观点。</h2><p class="v28muted">投票、讨论、挑战、复盘和市场故事集中在这里。内容在本机保存，不代表真实市场行情或实时资金流。</p></div>
-  <div class="v28grid">
-   <div class="v28card"><h3>📊 市场情绪投票</h3><div id="sqV28PollCounts" class="v28muted">正在载入投票…</div><button class="v28action" data-vote="看涨">看涨</button><button class="v28action" data-vote="看跌">看跌</button><button class="v28action" data-vote="观望">观望</button></div>
-   <div class="v28card"><h3>🏆 每周交易挑战</h3><div class="v28muted">完成复盘、记录风险计划与连续学习，积累挑战徽章。</div><div id="sqV28Challenge" style="font-size:13px;margin-top:8px">本周挑战：完成 3 次交易复盘</div><button class="v28action" id="sqV28ChallengeDone">完成一次复盘</button></div>
-  </div>
-  <section class="v28section"><h2>🗞️ 市场热度板</h2><div class="v28grid">
-   <div class="v28card"><h3>科技板块</h3><div class="v28positive">关注度 ↑</div><div class="v28muted">AI、半导体、云计算</div></div>
-   <div class="v28card"><h3>能源板块</h3><div class="v28negative">波动关注 ↑</div><div class="v28muted">石油、天然气、新能源</div></div>
-   <div class="v28card"><h3>金融板块</h3><div>利率与财报观察</div><div class="v28muted">银行、保险、支付</div></div>
-   <div class="v28card"><h3>消费板块</h3><div>财报与消费趋势</div><div class="v28muted">零售、汽车、品牌</div></div>
-  </div><p class="v28muted">此处为社区主题热度分类，不是实时涨跌数据。</p></section>
-  <section class="v28section"><h2>🕶️ 匿名讨论区</h2><textarea id="sqV28AnonInput" placeholder="匿名分享你的市场观点…"></textarea><button class="v28action" id="sqV28AnonSend">匿名发布</button><div id="sqV28AnonList"></div></section>
-  <section class="v28section"><h2>📅 财经日历与事件提醒</h2><div class="v28item">周一 · 公司财报观察日 <span class="v28tag">关注</span></div><div class="v28item">周三 · 利率政策观察 <span class="v28tag">宏观</span></div><div class="v28item">周五 · 就业与通胀数据观察 <span class="v28tag">宏观</span></div><p class="v28muted">日历为可编辑的本地示例事件；未连接外部财经日历。</p></section>
-  <section class="v28section"><h2>🧪 策略实验与交易复盘</h2><textarea id="sqV28JournalInput" placeholder="记录：进场理由、风险计划、结果、下次改进…"></textarea><button class="v28action" id="sqV28JournalSave">保存复盘</button><div id="sqV28JournalList"></div></section>
-  <section class="v28section"><h2>📣 新闻编辑部与市场剧情</h2><div id="sqV28StoryList"><div class="v28item"><b>科技产业观察</b><br>市场正在关注新产品发布与供应链变化。留意后续公司公告。</div><div class="v28item"><b>能源成本追踪</b><br>能源价格变化可能影响运输、制造与消费企业的成本预期。</div><div class="v28item"><b>财报季进行中</b><br>投资者开始比较营收增长、利润率与管理层展望。</div></div><p class="v28muted">剧情内容是平台内的虚构情境，不会自动改动现有持仓或账户余额。</p></section>
-  <section class="v28section"><h2>🔔 通知与成就</h2><div id="sqV28Badges" class="v28grid"><div class="v28card">🌱 新手观察员<br><small class="v28muted">开始关注市场</small></div><div class="v28card">📝 复盘记录者<br><small class="v28muted">完成交易复盘可解锁</small></div><div class="v28card">💬 社区参与者<br><small class="v28muted">参与讨论与投票</small></div><div class="v28card">🧭 风险管理者<br><small class="v28muted">记录风险计划可解锁</small></div></div></section>
-  <section class="v28section"><h2>👥 人物关系与关注</h2><div class="v28item">好友关系、讨论立场和互动记录会在本地逐步积累。你可以通过原有群组与私聊继续互动。</div><p class="v28muted">隐私提示：本扩展不读取真实通讯录，也不会把你的聊天内容上传到服务器。</p></section>
- </div>
-</section>
-<script id="sq-v28-world-engine">
-(()=>{'use strict';const $=id=>document.getElementById(id),KEY='sq_v28_world_data';let data={votes:{'看涨':0,'看跌':0,'观望':0},voted:false,challenge:0,anon:[],journal:[]};
-try{const old=JSON.parse(localStorage.getItem(KEY)||'null');if(old&&typeof old==='object')data={...data,...old,votes:{...data.votes,...(old.votes||{})}}}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){alert('本机储存空间不足，暂时无法保存。')}};
-const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function render(){ $('sqV28PollCounts').textContent=`看涨 ${data.votes['看涨']} · 看跌 ${data.votes['看跌']} · 观望 ${data.votes['观望']}`+(data.voted?'（你已投票）':'');$('sqV28Challenge').textContent=`本周挑战：完成 3 次交易复盘（${data.challenge}/3）`;$('sqV28AnonList').innerHTML=data.anon.slice(-12).reverse().map(x=>`<div class="v28item"><b>匿名用户</b><div>${safe(x.text)}</div><small class="v28muted">${safe(x.time)}</small></div>`).join('');$('sqV28JournalList').innerHTML=data.journal.slice(-8).reverse().map(x=>`<div class="v28item">${safe(x.text)}<br><small class="v28muted">${safe(x.time)}</small></div>`).join('');}
-$('sqV28Launcher').addEventListener('click',()=>{$('sqV28World').classList.add('open');render()});$('sqV28Close').addEventListener('click',()=>$('sqV28World').classList.remove('open'));
-document.querySelectorAll('#sqV28World [data-vote]').forEach(b=>b.addEventListener('click',()=>{if(data.voted){alert('你已经参与本轮投票。');return}data.votes[b.dataset.vote]++;data.voted=true;save();render()}));
-$('sqV28ChallengeDone').addEventListener('click',()=>{data.challenge=Math.min(3,data.challenge+1);save();render()});$('sqV28AnonSend').addEventListener('click',()=>{const v=$('sqV28AnonInput').value.trim();if(!v)return;data.anon.push({text:v,time:new Date().toLocaleString()});$('sqV28AnonInput').value='';save();render()});$('sqV28JournalSave').addEventListener('click',()=>{const v=$('sqV28JournalInput').value.trim();if(!v)return;data.journal.push({text:v,time:new Date().toLocaleString()});$('sqV28JournalInput').value='';save();render()});render();
-})();
-</script>
-
-
-<style id="sq-v29-style">
-#sqV29Launch{position:fixed;left:14px;bottom:86px;z-index:99980;border:1px solid #8d79ff;background:linear-gradient(135deg,#30265d,#17152d);color:#fff;border-radius:24px;padding:12px 16px;font-weight:800;box-shadow:0 8px 28px #0008}
-#sqV29{display:none;position:fixed;inset:0;z-index:99990;background:#090b13;color:#edf0fa;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:auto}
-#sqV29.open{display:block}#sqV29 *{box-sizing:border-box}#sqV29 .v29wrap{max-width:1050px;margin:auto;padding:16px 14px 42px}
-#sqV29 .v29top{position:sticky;top:0;z-index:2;background:#0c0e18ee;backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #252a3b}
-#sqV29 h1{font-size:19px;margin:0}#sqV29 h2{font-size:16px;margin:0 0 10px}#sqV29 .v29muted{color:#929bb2;font-size:12px}
-#sqV29 .v29grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
-#sqV29 .v29card{background:#131827;border:1px solid #252d42;border-radius:14px;padding:14px;min-width:0}
-#sqV29 .v29wide{grid-column:1/-1}#sqV29 button{cursor:pointer;border:1px solid #39435e;background:#202943;color:#eef2ff;border-radius:9px;padding:9px 12px;font-weight:650}
-#sqV29 button.primary{background:#6552cb;border-color:#8170ec}#sqV29 button:disabled{opacity:.45}
-#sqV29 input,#sqV29 textarea,#sqV29 select{width:100%;background:#0b1020;border:1px solid #303b55;border-radius:9px;padding:10px;color:#fff;margin:6px 0}
-#sqV29 textarea{min-height:65px;resize:vertical}#sqV29 .v29row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-#sqV29 .v29table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}#sqV29 .v29table td{padding:5px 3px;border-bottom:1px solid #242c3d}
-#sqV29 .up{color:#29c995}#sqV29 .dn{color:#ff687d}#sqV29 .v29pill{display:inline-block;border-radius:20px;padding:3px 8px;background:#252d45;color:#cbd5f5;font-size:11px}
-#sqV29 .v29bars{height:9px;border-radius:9px;background:#252c40;overflow:hidden;margin:5px 0 10px}#sqV29 .v29bars i{display:block;height:100%;background:linear-gradient(90deg,#26bd91,#7d6aff)}
-#sqV29 .v29feed{display:grid;gap:8px;max-height:240px;overflow:auto}#sqV29 .v29event{border-left:3px solid #8b78ff;background:#0d1322;padding:9px;border-radius:7px}
-@media(max-width:650px){#sqV29 .v29grid{grid-template-columns:1fr}#sqV29 .v29wide{grid-column:auto}#sqV29 .v29wrap{padding:10px 10px 30px}#sqV29 h1{font-size:17px}}
-</style>
-<button id="sqV29Launch" type="button">✦ V29 专业市场</button>
-<section id="sqV29" aria-label="V29专业市场功能">
- <div class="v29wrap">
-  <div class="v29top"><div><h1>STARQUANT · 专业市场中心</h1><div class="v29muted">本地功能扩展 · 不连接真实交易所行情</div></div><button id="sqV29Close">关闭 ✕</button></div>
-  <div class="v29grid">
-   <section class="v29card"><h2>📚 盘口深度示意</h2><div class="v29muted">本地生成的演示挂单，不是真实市场订单</div><table class="v29table" id="sqV29Book"></table><div class="v29row"><span class="v29pill">买卖力量</span><b id="sqV29Power">—</b></div><div class="v29bars"><i id="sqV29PowerBar" style="width:50%"></i></div><button id="sqV29Refresh">刷新盘口</button></section>
-   <section class="v29card"><h2>📈 技术指标实验室</h2><div class="v29muted">使用本地生成的价格序列计算，仅作界面演示</div><div class="v29row"><span>RSI(14)</span><b id="sqV29Rsi">—</b><span>MACD</span><b id="sqV29Macd">—</b></div><div class="v29row"><span>EMA(12)</span><b id="sqV29Ema">—</b><span>布林带</span><b id="sqV29Boll">—</b></div><p class="v29muted">指标不会自动下单，也不会改变持仓。</p><button id="sqV29Calc">重新计算</button></section>
-   <section class="v29card"><h2>🧾 交易复盘笔记</h2><div class="v29muted">手动记录交易心得，不会修改原有账户或订单</div><select id="sqV29Mood"><option>按计划执行</option><option>追涨了</option><option>止损及时</option><option>过度交易</option><option>错过机会</option></select><textarea id="sqV29Review" placeholder="写下这次交易的原因、纪律和改进..."></textarea><button class="primary" id="sqV29SaveReview">保存复盘</button><div class="v29feed" id="sqV29Reviews"></div></section>
-   <section class="v29card"><h2>👤 社区个人名片</h2><input id="sqV29Nick" maxlength="20" placeholder="显示昵称"><textarea id="sqV29Bio" maxlength="120" placeholder="介绍你的交易风格或兴趣"></textarea><div class="v29row"><button class="primary" id="sqV29SaveProfile">保存名片</button><span class="v29muted" id="sqV29ProfileStatus"></span></div><div id="sqV29ProfilePreview" class="v29event" style="margin-top:9px">尚未设置个人名片</div></section>
-   <section class="v29card v29wide"><h2>🌐 市场连锁故事</h2><div class="v29muted">虚构市场情景：事件会按顺序展开，不会更改真实账户余额或原有股票价格。</div><div class="v29row"><button class="primary" data-story="crisis">启动危机剧情</button><button data-story="recovery">启动复苏剧情</button><button data-story="tech">启动科技热潮</button></div><div class="v29feed" id="sqV29StoryFeed" style="margin-top:10px"></div></section>
-   <section class="v29card"><h2>🏆 本周社区挑战</h2><div id="sqV29ChallengeText">完成复盘挑战</div><div class="v29bars"><i id="sqV29ChallengeBar" style="width:0%"></i></div><button id="sqV29Challenge">完成一次复盘打卡</button></section>
-   <section class="v29card"><h2>🧭 板块观察清单</h2><div id="sqV29Sectors"></div><div class="v29muted">随机情景数据，仅供界面互动。</div></section>
-  </div>
- </div>
-</section>
-<script id="sq-v29-engine">
-(()=>{'use strict';
-const $=id=>document.getElementById(id),KEY='sq_v29_market_world';let d={reviews:[],profile:{nick:'',bio:''},challenge:0,stories:[]};
-try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&typeof x==='object')d={...d,...x,profile:{...d.profile,...(x.profile||{})}}}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){$('sqV29ProfileStatus').textContent='储存空间不足，未能保存'}};
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function calc(){let p=Array.from({length:40},(_,i)=>100+Math.sin(i*.55)*3+Math.cos(i*.19)*2+i*.08);let ch=p.slice(-15),g=0,l=0;for(let i=1;i<ch.length;i++){let z=ch[i]-ch[i-1];if(z>0)g+=z;else l-=z}let r=l===0?100:100-100/(1+g/l);let ema=(a,n)=>{let k=2/(n+1),v=a[0];for(let i=1;i<a.length;i++)v=a[i]*k+v*(1-k);return v};let m=ema(p,12)-ema(p,26),avg=ch.reduce((a,b)=>a+b,0)/ch.length,sd=Math.sqrt(ch.reduce((a,b)=>a+(b-avg)**2,0)/ch.length);$('sqV29Rsi').textContent=r.toFixed(1);$('sqV29Macd').textContent=m.toFixed(3);$('sqV29Ema').textContent=ema(p,12).toFixed(2);$('sqV29Boll').textContent=(avg-sd*2).toFixed(1)+' – '+(avg+sd*2).toFixed(1)}
-function book(){let rows='',buy=0,sell=0;for(let i=5;i>=1;i--){let q=1200+Math.floor(Math.random()*900);sell+=q;rows+=`<tr><td class="dn">卖 ${i}</td><td class="dn">${(100+i*.05).toFixed(2)}</td><td>${q.toLocaleString()}</td></tr>`}for(let i=1;i<=5;i++){let q=1200+Math.floor(Math.random()*900);buy+=q;rows+=`<tr><td class="up">买 ${i}</td><td class="up">${(100-i*.05).toFixed(2)}</td><td>${q.toLocaleString()}</td></tr>`}$('sqV29Book').innerHTML=rows;let pct=Math.round(buy/(buy+sell)*100);$('sqV29Power').textContent=`买盘 ${pct}% · 卖盘 ${100-pct}%`;$('sqV29PowerBar').style.width=pct+'%'}
-function render(){ $('sqV29Reviews').innerHTML=d.reviews.slice(-8).reverse().map(x=>`<div class="v29event"><b>${esc(x.mood)}</b><div>${esc(x.text)}</div><small class="v29muted">${esc(x.time)}</small></div>`).join('');$('sqV29Nick').value=d.profile.nick||'';$('sqV29Bio').value=d.profile.bio||'';$('sqV29ProfilePreview').innerHTML=`<b>${esc(d.profile.nick||'未命名用户')}</b><div>${esc(d.profile.bio||'还没有个人介绍')}</div>`;$('sqV29ChallengeText').textContent=`本周复盘打卡：${d.challenge}/5`;$('sqV29ChallengeBar').style.width=(Math.min(5,d.challenge)/5*100)+'%';$('sqV29StoryFeed').innerHTML=d.stories.slice(-15).reverse().map(x=>`<div class="v29event"><b>${esc(x.title)}</b><div>${esc(x.body)}</div><small class="v29muted">${esc(x.time)}</small></div>`).join('');let names=['科技','金融','能源','医疗','消费','工业'];$('sqV29Sectors').innerHTML=names.map(n=>{let v=(Math.random()*8-4);return `<div class="v29row" style="justify-content:space-between;padding:4px 0"><span>${n}</span><b class="${v>=0?'up':'dn'}">${v>=0?'+':''}${v.toFixed(2)}%</b></div>`}).join('')}
-const story={crisis:[['突发监管调查','某大型企业传出监管调查消息，市场风险偏好下降。'],['板块承压','相关产业链出现抛售情绪，投资者开始重新评估风险。'],['流动性缓和','机构发布风险评估，市场逐渐恢复秩序。']],recovery:[['政策支持','新一轮产业支持政策公布，市场开始关注受益行业。'],['资金回流','部分资金重新流入此前承压的板块。'],['情绪修复','市场讨论转向基本面与长期机会。']],tech:[['技术突破','一家科技企业公布新技术进展，引发行业关注。'],['供应链联动','上下游企业受到关注，相关板块讨论升温。'],['估值分歧','投资者开始讨论增长空间与估值风险。']]};
-$('sqV29Launch').onclick=()=>{$('sqV29').classList.add('open');render();book();calc()};$('sqV29Close').onclick=()=>$('sqV29').classList.remove('open');$('sqV29Refresh').onclick=book;$('sqV29Calc').onclick=calc;
-$('sqV29SaveReview').onclick=()=>{let t=$('sqV29Review').value.trim();if(!t)return;d.reviews.push({mood:$('sqV29Mood').value,text:t,time:new Date().toLocaleString()});$('sqV29Review').value='';save();render()};
-$('sqV29SaveProfile').onclick=()=>{d.profile={nick:$('sqV29Nick').value.trim().slice(0,20),bio:$('sqV29Bio').value.trim().slice(0,120)};save();render();$('sqV29ProfileStatus').textContent='已保存在本机'};
-$('sqV29Challenge').onclick=()=>{d.challenge=Math.min(5,d.challenge+1);save();render()};
-document.querySelectorAll('#sqV29 [data-story]').forEach(b=>b.onclick=()=>{let seq=story[b.dataset.story];seq.forEach((x,i)=>d.stories.push({title:x[0],body:x[1],time:new Date(Date.now()+i*1000).toLocaleString()}));d.stories=d.stories.slice(-60);save();render()});
-render();book();calc();
-})();
-</script>
-
-
-<style id="sq-v30-chat-polish">
-/* V30 chat bubble redesign: compact, readable, consistent on mobile */
-#sqIGOverlay #sqChatMessages,#sqIGOverlay #sqChatGroupFeed,#sqIGOverlay #sqFriendFeed{gap:9px!important;padding:12px 10px 18px!important;scroll-behavior:auto!important}
-#sqIGOverlay #sqChatMessages .sq-chat-row,#sqIGOverlay #sqFriendFeed .sq-chat-row{gap:8px!important;margin:5px 0!important;align-items:flex-end!important}
-#sqIGOverlay #sqChatMessages .sq-chat-mini,#sqIGOverlay #sqFriendFeed .sq-chat-mini,#sqIGOverlay #sqChatGroupFeed .sq-group-avatar{width:34px!important;height:34px!important;min-width:34px!important;border-radius:12px!important;font-size:14px!important}
-#sqIGOverlay #sqChatMessages .sq-chat-bubble-wrap,#sqIGOverlay #sqFriendFeed .sq-chat-bubble-wrap{width:auto!important;max-width:calc(100% - 46px)!important;flex:0 1 auto!important}
-#sqIGOverlay #sqChatMessages .sq-chat-name,#sqIGOverlay #sqFriendFeed .sq-chat-name{font-size:11px!important;font-weight:750!important;color:#9eacc2!important;margin:0 0 3px 5px!important}
-#sqIGOverlay #sqChatMessages .sq-chat-bubble,#sqIGOverlay #sqFriendFeed .sq-chat-bubble{width:auto!important;max-width:min(78vw,520px)!important;padding:9px 12px!important;font-size:14px!important;line-height:1.55!important;letter-spacing:.01em!important;border:1px solid #29364a!important;border-radius:5px 15px 15px 15px!important;background:linear-gradient(145deg,#172538,#121d2d)!important;color:#e9f0fa!important;box-shadow:0 3px 10px #0002!important;overflow-wrap:anywhere!important}
-#sqIGOverlay #sqChatMessages .sq-chat-time,#sqIGOverlay #sqFriendFeed .sq-chat-time{font-size:10px!important;color:#74849b!important;margin:3px 5px 0!important}
-#sqIGOverlay #sqChatGroupFeed .sq-group-msg{gap:8px!important;margin:5px 0 9px!important;align-items:flex-end!important}
-#sqIGOverlay #sqChatGroupFeed .sq-group-bubble{width:auto!important;max-width:min(78vw,520px)!important;padding:8px 11px!important;border-radius:5px 15px 15px 15px!important;border:1px solid #29364a!important;background:linear-gradient(145deg,#172538,#121d2d)!important;box-shadow:0 3px 10px #0002!important;font-size:14px!important;line-height:1.55!important;color:#e9f0fa!important;overflow-wrap:anywhere!important}
-#sqIGOverlay #sqChatGroupFeed .sq-group-bubble b{font-size:11px!important;margin-bottom:3px!important;color:#a9b9d0!important}
-#sqIGOverlay #sqChatGroupFeed .sq-group-text{font-size:14px!important;line-height:1.55!important;white-space:pre-wrap!important}
-#sqIGOverlay #sqChatGroupFeed .sq-group-meta small,#sqIGOverlay #sqChatGroupFeed .sq-group-meta button{font-size:10px!important}
-#sqIGOverlay #sqChatGroupFeed .sq-group-msg.me .sq-group-bubble{background:linear-gradient(145deg,#263e63,#1b3151)!important;border-color:#3b5e8d!important;border-radius:15px 5px 15px 15px!important}
-#sqIGOverlay #sqChatGroupFeed .sq-group-msg.me{justify-content:flex-end!important}
-#sqIGOverlay #sqChatMessages .sq-chat-photo,#sqIGOverlay #sqFriendFeed .sq-chat-photo,#sqIGOverlay #sqChatGroupFeed .sq-chat-photo{width:auto!important;max-width:min(68vw,340px)!important;max-height:300px!important;object-fit:cover!important;border-radius:12px!important;margin-top:7px!important}
-#sqIGOverlay .sq-chat-compose input,#sqIGOverlay .sq-chat-compose button{font-size:13px!important;min-height:40px!important;border-radius:13px!important}
-#sqIGOverlay .sq-chat-compose{gap:7px!important;padding:8px 10px!important;background:#0e1724!important;border-top:1px solid #26364a!important}
-#sqIGOverlay .sq-ig-top-tabs{box-shadow:0 5px 18px #0003!important}
-#sqIGOverlay .sq-social-post-text{font-size:14px!important;line-height:1.65!important}
-#sqIGOverlay .sq-social-post img{height:auto!important;max-height:54dvh!important;min-height:0!important;object-fit:contain!important;border-radius:12px!important;margin:7px auto!important;width:calc(100% - 20px)!important}
-@media(max-width:480px){#sqIGOverlay #sqChatMessages .sq-chat-bubble,#sqIGOverlay #sqFriendFeed .sq-chat-bubble,#sqIGOverlay #sqChatGroupFeed .sq-group-bubble{max-width:76vw!important;font-size:13px!important;padding:8px 10px!important}#sqIGOverlay #sqChatMessages .sq-chat-mini,#sqIGOverlay #sqFriendFeed .sq-chat-mini,#sqIGOverlay #sqChatGroupFeed .sq-group-avatar{width:31px!important;height:31px!important;min-width:31px!important}}
-</style>
-<style id="sq-v30-style">
-#sqV30Launch{position:fixed;left:14px;bottom:140px;z-index:99981;border:1px solid #67b9c7;background:linear-gradient(135deg,#174a58,#152337);color:#f3fbff;border-radius:24px;padding:11px 15px;font-weight:800;box-shadow:0 8px 26px #0007}
-#sqV30{display:none;position:fixed;inset:0;z-index:99999;background:#080d16;color:#eaf1fb;font:14px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:auto}
-#sqV30.open{display:block}#sqV30 *{box-sizing:border-box}#sqV30 .v30wrap{max-width:1120px;margin:auto;padding:12px 12px 42px}
-#sqV30 .v30head{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 2px;background:#0a111df2;backdrop-filter:blur(12px);border-bottom:1px solid #26364a}
-#sqV30 h1{font-size:18px;margin:0}#sqV30 h2{font-size:15px;margin:0 0 9px}#sqV30 .muted{color:#8d9eb5;font-size:11px}#sqV30 .tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 0;position:sticky;top:57px;background:#080d16;z-index:4}
-#sqV30 .tabs button,#sqV30 button{border:1px solid #30425b;background:#17253a;color:#e8f1ff;border-radius:10px;padding:8px 11px;font-size:12px;font-weight:700;white-space:nowrap}
-#sqV30 button.active,#sqV30 button.primary{background:linear-gradient(135deg,#276b7d,#31548b);border-color:#5b9bb0}
-#sqV30 .tabs button{flex:0 0 auto}#sqV30 .panel{display:none}#sqV30 .panel.active{display:block}
-#sqV30 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#sqV30 .card{background:linear-gradient(145deg,#111d2d,#0e1725);border:1px solid #25364b;border-radius:14px;padding:12px;min-width:0}#sqV30 .wide{grid-column:1/-1}
-#sqV30 input,#sqV30 textarea,#sqV30 select{width:100%;background:#091321;color:#eaf1fb;border:1px solid #2c4058;border-radius:9px;padding:9px;margin:5px 0;font:inherit;font-size:13px}#sqV30 textarea{min-height:66px;resize:vertical}
-#sqV30 .row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}#sqV30 .feed{display:grid;gap:7px;max-height:270px;overflow:auto;margin-top:8px}#sqV30 .item{padding:9px 10px;border:1px solid #26374c;border-radius:10px;background:#0b1523;overflow-wrap:anywhere}#sqV30 .pill{display:inline-block;padding:2px 7px;border-radius:20px;background:#1c3347;color:#a9d9e5;font-size:10px}
-#sqV30 .heat{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:10px}#sqV30 .heat i{display:block;border-radius:5px;padding:8px 2px;text-align:center;font-style:normal;font-size:10px;background:#173d3a;color:#b5f4d9}#sqV30 .heat i.hot{background:#65333d;color:#ffd0d5}
-#sqV30 .bar{height:8px;background:#24354a;border-radius:10px;overflow:hidden;margin:6px 0 10px}#sqV30 .bar b{display:block;height:100%;background:linear-gradient(90deg,#43c6a2,#5e91d8)}#sqV30 .scrollx{overflow-x:auto}#sqV30 table{width:100%;border-collapse:collapse;font-size:12px}#sqV30 td,#sqV30 th{padding:7px 5px;border-bottom:1px solid #26364a;text-align:left}
-@media(max-width:650px){#sqV30 .grid{grid-template-columns:1fr}#sqV30 .wide{grid-column:auto}#sqV30 .tabs{top:56px}#sqV30 .v30wrap{padding:8px 9px 32px}}
-</style>
-<button id="sqV30Launch" type="button">✦ V30 市场社区</button>
-<section id="sqV30" aria-label="V30市场社区升级">
- <div class="v30wrap">
-  <header class="v30head"><div><h1>STARQUANT · V30 市场与社区</h1><div class="muted">本地互动扩展 · 非实时交易所数据</div></div><button id="sqV30Close">关闭 ✕</button></header>
-  <nav class="tabs" id="sqV30Tabs">
-   <button class="active" data-tab="heat">盘口热力</button><button data-tab="replay">行情回放</button><button data-tab="analysis">交易分析</button><button data-tab="memory">好友记忆</button><button data-tab="live">社区直播</button><button data-tab="poll">群组投票</button><button data-tab="calendar">财经日历</button><button data-tab="impact">新闻追踪</button><button data-tab="hours">全球时区</button><button data-tab="growth">人物成长</button><button data-tab="archive">市场档案</button><button data-tab="rank">周榜赛季</button>
-  </nav>
-  <section class="panel active" data-panel="heat"><div class="grid"><div class="card wide"><h2>🌡️ 盘口流动性热力图</h2><div class="muted">演示挂单密度与潜在支撑/阻力区域；非真实盘口。</div><div class="heat" id="sqV30Heat"></div><div class="row"><span class="pill" id="sqV30HeatNote">等待生成</span><button id="sqV30HeatRefresh">刷新热力图</button></div></div><div class="card"><h2>买卖力量</h2><b id="sqV30HeatPower">—</b><div class="bar"><b id="sqV30HeatBar" style="width:50%"></b></div></div><div class="card"><h2>关键价格区域</h2><div id="sqV30Levels" class="feed"></div></div></div></section>
-  <section class="panel" data-panel="replay"><div class="grid"><div class="card wide"><h2>⏪ 历史行情回放</h2><div class="muted">回放本机生成的示例走势，不会覆盖原有股票价格。</div><input id="sqV30ReplayRange" type="range" min="0" max="30" value="30"><div class="row"><b id="sqV30ReplayValue">第 30 段</b><span id="sqV30ReplayPrice" class="pill">价格 —</span><button id="sqV30ReplayPlay">播放回放</button><button id="sqV30ReplayReset">重置</button></div><div id="sqV30ReplayBars" class="heat"></div></div><div class="card wide"><h2>回放事件轴</h2><div id="sqV30ReplayEvents" class="feed"></div></div></div></section>
-  <section class="panel" data-panel="analysis"><div class="grid"><div class="card"><h2>📊 交易习惯分析</h2><label class="muted">输入你想复盘的交易统计</label><input id="sqV30Trades" type="number" min="0" placeholder="总交易次数"><input id="sqV30Wins" type="number" min="0" placeholder="盈利次数"><input id="sqV30Profit" type="number" placeholder="累计盈亏 RM"><button class="primary" id="sqV30Analyze">生成分析</button></div><div class="card"><h2>分析结果</h2><div id="sqV30AnalysisResult" class="feed"><div class="item muted">填入数据后生成胜率与盈亏概览。</div></div></div><div class="card wide"><h2>复盘建议</h2><div id="sqV30Advice" class="item">先记录交易数据，再观察自己的执行习惯。</div></div></div></section>
-  <section class="panel" data-panel="memory"><div class="grid"><div class="card"><h2>🧠 好友记忆卡</h2><input id="sqV30Friend" maxlength="24" placeholder="好友昵称"><textarea id="sqV30Memory" maxlength="500" placeholder="记录对方提过的兴趣、关注标的、聊天约定……"></textarea><button class="primary" id="sqV30MemorySave">保存记忆</button></div><div class="card"><h2>已保存的好友记忆</h2><div id="sqV30MemoryList" class="feed"></div></div></div></section>
-  <section class="panel" data-panel="live"><div class="grid"><div class="card wide"><h2>🔴 社区直播间</h2><div class="muted">本地聊天室体验，不会连接真实主播或外部用户。</div><div class="row"><span class="pill">社区现场</span><span id="sqV30LiveCount" class="muted">0 条讨论</span></div><div id="sqV30LiveFeed" class="feed"></div><input id="sqV30LiveInput" maxlength="240" placeholder="分享你的市场观察"><button class="primary" id="sqV30LiveSend">发送讨论</button></div></div></section>
-  <section class="panel" data-panel="poll"><div class="grid"><div class="card"><h2>🗳️ 群组辩论投票</h2><div id="sqV30PollQuestion">下一阶段市场可能如何运行？</div><div class="feed"><button data-choice="看涨">看涨</button><button data-choice="看跌">看跌</button><button data-choice="区间震荡">区间震荡</button></div><div class="muted" id="sqV30PollStatus">每轮可投一次。</div></div><div class="card"><h2>当前票数</h2><div id="sqV30PollResults" class="feed"></div></div></div></section>
-  <section class="panel" data-panel="calendar"><div class="grid"><div class="card wide"><h2>🗓️ 财经日历</h2><div class="muted">内置示例事件日程；不是实时官方公告。</div><div id="sqV30Calendar" class="feed"></div></div></div></section>
-  <section class="panel" data-panel="impact"><div class="grid"><div class="card"><h2>📰 新闻影响追踪</h2><select id="sqV30ImpactType"><option>公司公告</option><option>监管调查</option><option>业绩发布</option><option>行业政策</option><option>宏观数据</option><option>突发风险</option></select><input id="sqV30ImpactStock" maxlength="30" placeholder="相关股票 / 板块"><textarea id="sqV30ImpactText" maxlength="300" placeholder="记录新闻内容与可能影响"></textarea><select id="sqV30ImpactDir"><option>偏正面</option><option>偏负面</option><option>影响待观察</option></select><button class="primary" id="sqV30ImpactSave">加入追踪</button></div><div class="card"><h2>追踪清单</h2><div id="sqV30ImpactList" class="feed"></div></div><div class="card wide"><h2>联动推演</h2><div class="muted">把新闻、价格观察、社区讨论和复盘串成一条事件记录，不自动改动账户。</div><button id="sqV30LinkStory" class="primary">生成一条市场联动事件</button><div id="sqV30LinkResult" class="feed"></div></div></div></section>
-  <section class="panel" data-panel="hours"><div class="grid"><div class="card wide"><h2>🌍 全球市场时区</h2><div class="muted">按设备本地时钟计算时差；市场状态仅按常见交易时段估算，不含节假日。</div><div id="sqV30Clocks" class="feed"></div></div></div></section>
-  <section class="panel" data-panel="growth"><div class="grid"><div class="card"><h2>🌱 人物成长系统</h2><input id="sqV30Character" maxlength="24" placeholder="角色昵称"><select id="sqV30Trait"><option>冷静分析型</option><option>短线活跃型</option><option>长期观察型</option><option>风险控制型</option><option>热情讨论型</option></select><textarea id="sqV30CharacterNote" maxlength="240" placeholder="角色经历 / 交易风格变化"></textarea><button class="primary" id="sqV30GrowthSave">保存成长记录</button></div><div class="card"><h2>成长档案</h2><div id="sqV30GrowthList" class="feed"></div></div></div></section>
-  <section class="panel" data-panel="archive"><div class="grid"><div class="card wide"><h2>🗂️ 市场历史档案</h2><div class="muted">把重要市场情景保存在本机，方便以后查阅。</div><input id="sqV30ArchiveTitle" maxlength="50" placeholder="档案标题"><textarea id="sqV30ArchiveBody" maxlength="500" placeholder="事件经过、市场反应、个人观察"></textarea><button class="primary" id="sqV30ArchiveSave">保存档案</button><div id="sqV30ArchiveList" class="feed"></div></div></div></section>
-  <section class="panel" data-panel="rank"><div class="grid"><div class="card"><h2>🏆 每周排行榜赛季</h2><div class="muted">积分来自本扩展内的学习与社区任务，不读取真实账户资产。</div><button class="primary" id="sqV30RankTask">完成一项学习任务 +10</button><div id="sqV30MyScore" class="item"></div></div><div class="card"><h2>本周榜单</h2><div id="sqV30RankList" class="feed"></div></div></div></section>
- </div>
-</section>
-<script id="sq-v30-engine">
-(()=>{'use strict';
-const $=id=>document.getElementById(id),KEY='sq_v30_world_data';
-const base={memories:[],live:[],votes:{'看涨':0,'看跌':0,'区间震荡':0},voted:false,impacts:[],growth:[],archive:[],score:0,history:[],reviews:[]};let d;
-try{const old=JSON.parse(localStorage.getItem(KEY)||'null');d=old&&typeof old==='object'?{...base,...old,votes:{...base.votes,...(old.votes||{})}}:{...base}}catch(e){d={...base}}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){alert('本机储存空间不足，V30资料暂时无法保存。')}};
-const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const stamp=()=>new Date().toLocaleString();
-const priceSeries=Array.from({length:31},(_,i)=>100+Math.sin(i*.48)*3.2+Math.cos(i*.21)*2.1+i*.11);
-const eventNames=['公司公布季度业绩','行业监管消息引发讨论','大型机构调整预期','供应链出现新变化','市场风险偏好发生变化','投资者等待重要数据'];
-function heat(){let html='',b=0,a=0,levels=[];for(let i=0;i<25;i++){let v=Math.random();let hot=v>.72;html+=`<i class="${hot?'hot':''}">${(v*100).toFixed(0)}</i>`;if(i<12)b+=v;else a+=v} $('sqV30Heat').innerHTML=html;let pct=Math.round(b/(a+b)*100);$('sqV30HeatPower').textContent=`买盘密度 ${pct}% · 卖盘密度 ${100-pct}%`;$('sqV30HeatBar').style.width=pct+'%';levels=[['潜在支撑区', (99.2+Math.random()*.8).toFixed(2)],['观察中枢','100.00'],['潜在阻力区',(101.2+Math.random()*.8).toFixed(2)]];$('sqV30Levels').innerHTML=levels.map(x=>`<div class="item"><b>${x[0]}</b>　${x[1]}</div>`).join('');$('sqV30HeatNote').textContent='热力图已更新 · 示例数据'}
-function replay(i){i=Math.max(0,Math.min(30,Number(i)||0));$('sqV30ReplayRange').value=i;$('sqV30ReplayValue').textContent=`第 ${i} 段 / 30`;$('sqV30ReplayPrice').textContent='示例价格 '+priceSeries[i].toFixed(2);$('sqV30ReplayBars').innerHTML=priceSeries.slice(0,i+1).map((v,j)=>`<i style="height:${Math.max(22,Math.min(90,35+(v-98)*9))}px;align-self:end;background:${j===i?'#4a9fba':'#275b65'}">${j+1}</i>`).join('');$('sqV30ReplayEvents').innerHTML=(i?Array.from({length:Math.min(5,Math.ceil(i/6))},(_,j)=>`<div class="item"><span class="pill">阶段 ${Math.min(i,(j+1)*6)}</span> ${eventNames[(j+i)%eventNames.length]}</div>`):['拖动时间轴开始回放。'].map(x=>`<div class="item">${x}</div>`)).join('')}
-function render(){ $('sqV30MemoryList').innerHTML=d.memories.slice(-30).reverse().map(x=>`<div class="item"><b>${esc(x.name)}</b><div>${esc(x.note)}</div><small class="muted">${esc(x.time)}</small></div>`).join('')||'<div class="muted">还没有好友记忆。</div>';$('sqV30LiveFeed').innerHTML=d.live.slice(-40).reverse().map(x=>`<div class="item"><b>${esc(x.name)}</b> <small class="muted">${esc(x.time)}</small><div>${esc(x.text)}</div></div>`).join('');$('sqV30LiveCount').textContent=d.live.length+' 条讨论';$('sqV30PollResults').innerHTML=Object.entries(d.votes).map(([k,v])=>`<div class="item">${k}：<b>${v}</b> 票</div>`).join('');$('sqV30PollStatus').textContent=d.voted?'本轮已投票。':'每轮可投一次。';$('sqV30ImpactList').innerHTML=d.impacts.slice(-30).reverse().map(x=>`<div class="item"><span class="pill">${esc(x.type)}</span> <b>${esc(x.stock||'未指定标的')}</b><div>${esc(x.dir)} · ${esc(x.text)}</div><small class="muted">${esc(x.time)}</small></div>`).join('')||'<div class="muted">暂时没有追踪项目。</div>';$('sqV30GrowthList').innerHTML=d.growth.slice(-20).reverse().map(x=>`<div class="item"><b>${esc(x.name)}</b> · ${esc(x.trait)}<div>${esc(x.note)}</div><small class="muted">${esc(x.time)}</small></div>`).join('')||'<div class="muted">尚无角色成长记录。</div>';$('sqV30ArchiveList').innerHTML=d.archive.slice(-30).reverse().map(x=>`<div class="item"><b>${esc(x.title)}</b><div>${esc(x.body)}</div><small class="muted">${esc(x.time)}</small></div>`).join('')||'<div class="muted">档案库还是空的。</div>';$('sqV30MyScore').textContent='你的本周学习积分：'+d.score;$('sqV30RankList').innerHTML=[['你',d.score],['市场观察员',80],['纪律交易者',65],['社区讨论家',50]].sort((a,b)=>b[1]-a[1]).map((x,i)=>`<div class="item">#${i+1}　${x[0]} <b style="float:right">${x[1]} 分</b></div>`).join('')}
-function clocks(){const places=[['吉隆坡','Asia/Kuala_Lumpur','09:00','17:00'],['东京','Asia/Tokyo','09:00','15:30'],['香港','Asia/Hong_Kong','09:30','16:00'],['伦敦','Europe/London','08:00','16:30'],['纽约','America/New_York','09:30','16:00']];$('sqV30Clocks').innerHTML=places.map(p=>{let t=new Intl.DateTimeFormat('zh-CN',{timeZone:p[1],hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date());let mins=Number(t.slice(0,2))*60+Number(t.slice(3));let open=mins>=Number(p[2].slice(0,2))*60+Number(p[2].slice(3))&&mins<Number(p[3].slice(0,2))*60+Number(p[3].slice(3));return `<div class="item"><b>${p[0]}</b>　${t} <span class="pill">${open?'常规时段内':'非常规时段'}</span><small class="muted">　参考时段 ${p[2]}–${p[3]}</small></div>`}).join('')}
-function calendar(){let entries=[['今天','美国宏观数据观察','关注公布前后的市场波动'],['明天','重点企业业绩窗口','留意公司公告与指引'],['本周','央行政策与利率讨论','关注利率预期变化'],['本周','能源库存与大宗商品','观察能源板块联动'],['下周','主要经济指标发布','注意数据与市场预期差异']];$('sqV30Calendar').innerHTML=entries.map(x=>`<div class="item"><span class="pill">${x[0]}</span> <b>${x[1]}</b><div class="muted">${x[2]}</div></div>`).join('')}
-$('sqV30Launch').onclick=()=>{$('sqV30').classList.add('open');render();heat();replay($('sqV30ReplayRange').value);clocks()};$('sqV30Close').onclick=()=>$('sqV30').classList.remove('open');
-$('sqV30Tabs').addEventListener('click',e=>{let b=e.target.closest('[data-tab]');if(!b)return;document.querySelectorAll('#sqV30 .tabs button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('#sqV30 .panel').forEach(x=>x.classList.toggle('active',x.dataset.panel===b.dataset.tab));if(b.dataset.tab==='hours')clocks()});
-$('sqV30HeatRefresh').onclick=heat;$('sqV30ReplayRange').oninput=e=>replay(e.target.value);$('sqV30ReplayReset').onclick=()=>replay(0);let playTimer=null;$('sqV30ReplayPlay').onclick=()=>{if(playTimer){clearInterval(playTimer);playTimer=null;$('sqV30ReplayPlay').textContent='播放回放';return}$('sqV30ReplayPlay').textContent='暂停';playTimer=setInterval(()=>{let n=Number($('sqV30ReplayRange').value);if(n>=30){clearInterval(playTimer);playTimer=null;$('sqV30ReplayPlay').textContent='播放回放';return}replay(n+1)},450)};
-$('sqV30Analyze').onclick=()=>{let t=Math.max(0,Number($('sqV30Trades').value)||0),w=Math.max(0,Number($('sqV30Wins').value)||0),p=Number($('sqV30Profit').value)||0;if(w>t){$('sqV30AnalysisResult').innerHTML='<div class="item">盈利次数不能大于总交易次数。</div>';return}let rate=t?w/t*100:0;$('sqV30AnalysisResult').innerHTML=`<div class="item">总交易：<b>${t}</b></div><div class="item">盈利次数：<b>${w}</b></div><div class="item">胜率：<b>${rate.toFixed(1)}%</b></div><div class="item">累计盈亏：<b>${p>=0?'+':''}RM ${p.toFixed(2)}</b></div>`;$('sqV30Advice').textContent=t===0?'先积累交易样本，再评估策略。':rate<40?'近期胜率偏低，建议检查入场条件与止损纪律。':p<0?'胜率之外也要检查单笔亏损是否过大。':'继续记录样本，避免只凭短期结果判断策略。'};
-$('sqV30MemorySave').onclick=()=>{let name=$('sqV30Friend').value.trim(),note=$('sqV30Memory').value.trim();if(!name||!note)return;d.memories.push({name,note,time:stamp()});d.memories=d.memories.slice(-200);$('sqV30Memory').value='';save();render()};
-$('sqV30LiveSend').onclick=()=>{let text=$('sqV30LiveInput').value.trim();if(!text)return;d.live.push({name:'我',text,time:stamp()});$('sqV30LiveInput').value='';d.live=d.live.slice(-200);save();render()};$('sqV30LiveInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('sqV30LiveSend').click()}});
-document.querySelectorAll('#sqV30 [data-choice]').forEach(b=>b.onclick=()=>{if(d.voted)return;d.votes[b.dataset.choice]++;d.voted=true;save();render()});
-$('sqV30ImpactSave').onclick=()=>{let text=$('sqV30ImpactText').value.trim();if(!text)return;d.impacts.push({type:$('sqV30ImpactType').value,stock:$('sqV30ImpactStock').value.trim(),text,dir:$('sqV30ImpactDir').value,time:stamp()});d.impacts=d.impacts.slice(-200);$('sqV30ImpactText').value='';save();render()};$('sqV30LinkStory').onclick=()=>{let x=d.impacts[d.impacts.length-1];let rec=x?`${x.stock||'相关市场'}：${x.text}；方向判断：${x.dir}。`:'市场观察：暂无已记录新闻，先建立观察事件。';let obj={title:'市场联动记录',body:rec+' 后续观察价格表现、社区讨论并在交易复盘中记录结果。',time:stamp()};d.archive.push(obj);$('sqV30LinkResult').innerHTML=`<div class="item"><b>${esc(obj.title)}</b><div>${esc(obj.body)}</div></div>`;save();render()};
-$('sqV30GrowthSave').onclick=()=>{let name=$('sqV30Character').value.trim(),note=$('sqV30CharacterNote').value.trim();if(!name||!note)return;d.growth.push({name,trait:$('sqV30Trait').value,note,time:stamp()});d.growth=d.growth.slice(-200);$('sqV30CharacterNote').value='';save();render()};$('sqV30ArchiveSave').onclick=()=>{let title=$('sqV30ArchiveTitle').value.trim(),body=$('sqV30ArchiveBody').value.trim();if(!title||!body)return;d.archive.push({title,body,time:stamp()});d.archive=d.archive.slice(-300);$('sqV30ArchiveTitle').value='';$('sqV30ArchiveBody').value='';save();render()};$('sqV30RankTask').onclick=()=>{d.score+=10;save();render()};
-calendar();render();heat();replay(30);clocks();
-})();
-</script>
-
-
-<!-- STARQUANT V31 AI APP BRIDGE -->
-<link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#090b14">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<style id="sqV31AIStyles">
-#sqV31AILaunch{position:fixed;left:16px;bottom:18px;z-index:99980;border:1px solid rgba(165,126,255,.55);background:linear-gradient(135deg,#21163c,#111827);color:#fff;border-radius:999px;padding:12px 16px;font-weight:800;box-shadow:0 8px 30px #0008;display:flex;gap:8px;align-items:center;font-size:14px}
-#sqV31AIShade{display:none;position:fixed;inset:0;z-index:99990;background:#050711eF;backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:12px}
-#sqV31AIPanel{width:min(760px,100%);height:min(820px,94dvh);background:#0d1120;border:1px solid #34304c;border-radius:22px;display:flex;flex-direction:column;overflow:hidden;color:#edf0ff;box-shadow:0 24px 90px #000b;font-family:inherit}
-#sqV31AIHead{padding:15px 17px;background:linear-gradient(110deg,#21163c,#111827);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff18}
-#sqV31AIMessages{padding:16px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:12px;overscroll-behavior:contain}
-.sqV31Bubble{max-width:88%;padding:11px 13px;border-radius:16px;line-height:1.5;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
-.sqV31Bubble.user{align-self:flex-end;background:#6042a5;border-bottom-right-radius:5px;color:#fff}
-.sqV31Bubble.ai{align-self:flex-start;background:#1a2234;border:1px solid #303b55;border-bottom-left-radius:5px;color:#edf1ff}
-.sqV31Meta{font-size:10px;color:#9ca8c5;margin:0 3px 4px}
-#sqV31AIComposer{padding:12px;display:flex;gap:8px;border-top:1px solid #ffffff18;background:#101626}
-#sqV31AIInput{flex:1;min-width:0;max-height:110px;resize:vertical;background:#0a0e19;border:1px solid #39445d;color:#fff;border-radius:13px;padding:12px;font:inherit;outline:none}
-#sqV31AISend,#sqV31AIClose,#sqV31AIConfig{border:0;border-radius:12px;padding:10px 14px;color:white;background:#7654c8;font-weight:700}
-#sqV31AIConfig,#sqV31AIClose{background:#ffffff18;padding:8px 11px}
-#sqV31AIStatus{font-size:11px;color:#aab4cc;padding:0 15px 9px;background:#101626}
-@media(max-width:600px){#sqV31AIShade{padding:0}#sqV31AIPanel{height:100dvh;width:100%;border-radius:0;border:0}#sqV31AILaunch{bottom:14px;left:12px;padding:10px 13px}}
-</style>
-<button id="sqV31AILaunch" type="button"><span>✦</span><span>StarQuant AI</span></button>
-<div id="sqV31AIShade" role="dialog" aria-modal="true" aria-label="StarQuant AI 助手">
- <section id="sqV31AIPanel">
-  <header id="sqV31AIHead"><div><b style="font-size:16px">✦ StarQuant AI</b><div style="font-size:11px;color:#c2b7e9;margin-top:3px">本地离线模型 · 无 API 费用</div></div><div style="display:flex;gap:7px"><button id="sqV31AIConfig" type="button" title="连接设置">⚙</button><button id="sqV31AIClose" type="button">✕</button></div></header>
-  <div id="sqV31AIMessages" aria-live="polite"></div>
-  <div id="sqV31AIStatus">首次使用请点右上角 ⚙ 导入兼容的 MediaPipe .task 模型。导入后可离线聊天。</div>
-  <form id="sqV31AIComposer"><textarea id="sqV31AIInput" rows="1" maxlength="4000" placeholder="问问行情、指标、交易记录或市场新闻…"></textarea><button id="sqV31AISend" type="submit">发送</button></form>
- </section>
-</div>
-
-<script id="starquant-android-local-ai-adapter">
-(() => {
-  const native = window.StarQuantAndroidBridge;
-  if (!native) return;
-  let seq = 0;
-  const pending = new Map();
-  window.__sqResolve = (id, raw) => {
-    const p = pending.get(id); if (!p) return;
-    pending.delete(id);
-    try {
-      const data = JSON.parse(raw);
-      if (data.ok) p.resolve(data); else p.reject(new Error(data.error || '本地 AI 操作失败'));
-    } catch (e) { p.reject(e); }
-  };
-  const call = (method, ...args) => new Promise((resolve, reject) => {
-    const id = 'sq' + (++seq);
-    pending.set(id, {resolve, reject});
-    native[method](...args, id);
-  });
-  window.StarQuantLocalAI = {
-    getStatus: async () => JSON.parse(native.getStatus()),
-    downloadModel: () => call('pickModel'),
-    sendMessage: ({message, history}) => call('generate', message, JSON.stringify(history || []))
-  };
-})();
-</script>
-
-<script id="sqV31AIClient">
-(()=>{
- const $=id=>document.getElementById(id); if(!$('sqV31AILaunch'))return;
- const STORE='sq_v31_ai_chat';
- let history=[];try{history=JSON.parse(localStorage.getItem(STORE)||'[]').slice(-80)}catch(e){}
- const shade=$('sqV31AIShade'),list=$('sqV31AIMessages'),status=$('sqV31AIStatus'),input=$('sqV31AIInput'),send=$('sqV31AISend');
- const nativeAI=()=>window.StarQuantLocalAI||window.Capacitor?.Plugins?.LocalAI;
- const save=()=>{try{localStorage.setItem(STORE,JSON.stringify(history.slice(-80)))}catch(e){}};
- function bubble(role,text){const wrap=document.createElement('div');wrap.style.maxWidth='100%';const meta=document.createElement('div');meta.className='sqV31Meta';meta.textContent=role==='user'?'你':'STARQUANT AI';const b=document.createElement('div');b.className='sqV31Bubble '+(role==='user'?'user':'ai');b.textContent=text;wrap.append(meta,b);list.append(wrap);list.scrollTop=list.scrollHeight}
- function redraw(){list.replaceChildren();if(!history.length)bubble('assistant','你好，我是 StarQuant 本地 AI。模型安装后，我可以在手机本机回答问题，不需要 API Key，也不按聊天次数收费。');history.forEach(m=>bubble(m.role,m.content))}
- async function refreshStatus(){const api=nativeAI();if(!api||!api.getStatus){status.textContent='当前是网页预览环境。离线 AI 需要安装 StarQuant Android App，Acode 网页预览无法调用手机本地模型引擎。';return}try{const s=await api.getStatus();status.textContent=s.installed?'本地模型已安装 · 离线可用':'本地模型尚未安装 · 点右上角 ⚙ 导入兼容的 .task 模型';}catch(e){status.textContent='本地 AI 初始化中，请稍后再试。'}}
- $('sqV31AILaunch').addEventListener('click',()=>{shade.style.display='flex';redraw();refreshStatus();input.focus()});$('sqV31AIClose').addEventListener('click',()=>shade.style.display='none');shade.addEventListener('click',e=>{if(e.target===shade)shade.style.display='none'});
- $('sqV31AIConfig').addEventListener('click',async()=>{const api=nativeAI();if(!api||!api.getStatus){status.textContent='请安装带本地 AI 引擎的 Android App。网页预览不支持运行本地大模型。';return}try{const s=await api.getStatus();if(s.installed){status.textContent='本地模型已安装，完全离线运行。模型文件约 614 MB。';return}if(!confirm('选择一个兼容 MediaPipe LLM Inference 的 .task 模型文件。模型文件较大，导入后可离线使用。'))return;status.textContent='正在导入模型，请稍候…';$('sqV31AIConfig').disabled=true;const r=await api.downloadModel();status.textContent='模型导入完成！正在本机初始化…';}catch(e){status.textContent='模型导入失败：'+(e.message||'请检查网络后重试');}finally{$('sqV31AIConfig').disabled=false}});
- $('sqV31AIComposer').addEventListener('submit',async e=>{e.preventDefault();const text=input.value.trim();if(!text||send.disabled)return;history.push({role:'user',content:text});save();bubble('user',text);input.value='';send.disabled=true;send.textContent='…';status.textContent='本地 AI 正在思考…';const pending=document.createElement('div');pending.className='sqV31Meta';pending.textContent='本地模型生成中…';list.append(pending);list.scrollTop=list.scrollHeight;
-  try{const api=nativeAI();if(!api||!api.sendMessage)throw new Error('当前环境没有 Android 本地 AI 引擎。请安装 StarQuant Android App，不能在 Acode 网页预览中运行模型。');const r=await api.sendMessage({message:text,history:history.slice(0,-1).slice(-12)});const answer=String(r.reply||'').trim();if(!answer)throw new Error('本地模型没有返回内容');history.push({role:'assistant',content:answer});save();redraw();status.textContent='本地 AI 正在手机运行 · 无网络请求 · 无 API 费用';}
-  catch(err){pending.remove();bubble('assistant','暂时无法回答：'+(err.message||'未知错误'));status.textContent='本地 AI 暂不可用';}
-  finally{send.disabled=false;send.textContent='发送';input.focus()}
- });
- redraw();refreshStatus();
- if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('/sw.js').catch(()=>{});
-})();
-</script>
 
 </body>
 </html>
