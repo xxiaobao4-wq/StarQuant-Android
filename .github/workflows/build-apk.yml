@@ -59,13 +59,12 @@ jobs:
           html = html_path.read_text()
           if "StarQuant" not in html:
               raise SystemExit("The packaged HTML does not look like StarQuant V27.7")
-          old = """    const a=respond(q);
-          setTimeout(()=>{typing.remove();conversation.push({role:'agent',text:a,time:Date.now(),staffName:chosen.name,staffIcon:chosen.icon});if(conversation.length>1000)conversation.splice(0,conversation.length-1000);save(staffId,conversation);if(activeStaff===staffId){items=conversation;render();}},600+Math.min(q.length*9,550));"""
-          new = """    const fallback=respond(q);
+          pattern = r"const a=respond\\(q\\);\\s*setTimeout\\(\\(\\)=>\\{typing\\.remove\\(\\);conversation\\.push\\(\\{role:'agent',text:a,time:Date\\.now\\(\\),staffName:chosen\\.name,staffIcon:chosen\\.icon\\}\\);if\\(conversation\\.length>1000\\)conversation\\.splice\\(0,conversation\\.length-1000\\);save\\(staffId,conversation\\);if\\(activeStaff===staffId\\)\\{items=conversation;render\\(\\);\\}\\},600\\+Math\\.min\\(q\\.length\\*9,550\\)\\);"
+          new = """const fallback=respond(q);
           Promise.resolve(window.__SQ_NATIVE_AI_REPLY ? window.__SQ_NATIVE_AI_REPLY(q,conversation) : Promise.reject(new Error('Native AI unavailable'))).catch(()=>fallback).then(a=>{typing.remove();conversation.push({role:'agent',text:a,time:Date.now(),staffName:chosen.name,staffIcon:chosen.icon});if(conversation.length>1000)conversation.splice(0,conversation.length-1000);save(staffId,conversation);if(activeStaff===staffId){items=conversation;render();messages.scrollTop=messages.scrollHeight;}});"""
-          if html.count(old) != 1:
+          html, count = re.subn(pattern, new, html, count=1)
+          if count != 1:
               raise SystemExit("Could not safely locate the support-chat reply block; refusing to patch.")
-          html = html.replace(old, new, 1)
           patch = (root / "app" / "src" / "main" / "assets" / "v27.7-premium.js").read_text()
           marker = "</body>"
           if html.count(marker) != 1:
