@@ -59,7 +59,7 @@ jobs:
           html = html_path.read_text()
           if "StarQuant" not in html:
               raise SystemExit("The packaged HTML does not look like StarQuant V27.7")
-          pattern = r"const a=respond\\(q\\);\\s*setTimeout\\(\\(\\)=>\\{typing\\.remove\\(\\);conversation\\.push\\(\\{role:'agent',text:a,time:Date\\.now\\(\\),staffName:chosen\\.name,staffIcon:chosen\\.icon\\}\\);if\\(conversation\\.length>1000\\)conversation\\.splice\\(0,conversation\\.length-1000\\);save\\(staffId,conversation\\);if\\(activeStaff===staffId\\)\\{items=conversation;render\\(\\);\\}\\},600\\+Math\\.min\\(q\\.length\\*9,550\\)\\);"
+          pattern = r"const a=respond\(q\);\s*setTimeout\(\(\)=>\{typing\.remove\(\);conversation\.push\(\{role:'agent',text:a,time:Date\.now\(\),staffName:chosen\.name,staffIcon:chosen\.icon\}\);if\(conversation\.length>1000\)conversation\.splice\(0,conversation\.length-1000\);save\(staffId,conversation\);if\(activeStaff===staffId\)\{items=conversation;render\(\);\}\},600\+Math\.min\(q\.length\*9,550\)\);"
           new = """const fallback=respond(q);
           Promise.resolve(window.__SQ_NATIVE_AI_REPLY ? window.__SQ_NATIVE_AI_REPLY(q,conversation) : Promise.reject(new Error('Native AI unavailable'))).catch(()=>fallback).then(a=>{typing.remove();conversation.push({role:'agent',text:a,time:Date.now(),staffName:chosen.name,staffIcon:chosen.icon});if(conversation.length>1000)conversation.splice(0,conversation.length-1000);save(staffId,conversation);if(activeStaff===staffId){items=conversation;render();messages.scrollTop=messages.scrollHeight;}});"""
           html, count = re.subn(pattern, new, html, count=1)
