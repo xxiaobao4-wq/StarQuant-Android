@@ -43,18 +43,18 @@ jobs:
           root = pathlib.Path(sys.argv[1])
           gradle_file = root / "app" / "build.gradle.kts"
           source = gradle_file.read_text()
-          source, n = re.subn(r'(minSdk(?:Version)?\\s*=\\s*)23\\b', r'\\g<1>24', source)
-          if n == 0 and not re.search(r'minSdk(?:Version)?\\s*=\\s*24\\b', source):
+          source, n = re.subn(r'(minSdk(?:Version)?\s*=\s*)23\b', r'\g<1>24', source)
+          if n == 0 and not re.search(r'minSdk(?:Version)?\s*=\s*24\b', source):
               raise SystemExit("Missing minSdk declaration")
           if "sourceCompatibility = JavaVersion.VERSION_17" not in source:
-              source = re.sub(r'(android\\s*\\{)', r'\\1\\n    compileOptions {\\n        sourceCompatibility = JavaVersion.VERSION_17\\n        targetCompatibility = JavaVersion.VERSION_17\\n    }', source, count=1)
+              source = re.sub(r'(android\s*\{)', r'\1\n    compileOptions {\n        sourceCompatibility = JavaVersion.VERSION_17\n        targetCompatibility = JavaVersion.VERSION_17\n    }', source, count=1)
           if 'jvmTarget = "17"' not in source:
-              source = re.sub(r'(android\\s*\\{)', r'\\1\\n    kotlinOptions {\\n        jvmTarget = "17"\\n    }', source, count=1)
-          source = re.sub(r'versionCode\\s*=\\s*\\d+', 'versionCode = 5', source)
-          source = re.sub(r'versionName\\s*=\\s*"[^"]+"', 'versionName = "27.7-android"', source)
+              source = re.sub(r'(android\s*\{)', r'\1\n    kotlinOptions {\n        jvmTarget = "17"\n    }', source, count=1)
+          source = re.sub(r'versionCode\s*=\s*\d+', 'versionCode = 5', source)
+          source = re.sub(r'versionName\s*=\s*"[^"]+"', 'versionName = "27.7-android"', source)
           gradle_file.write_text(source)
           html = (root / "app" / "src" / "main" / "assets" / "index.html").read_text()
-          if "StarQuant V27" not in html and "STARQUANT" not in html.upper():
+          if "StarQuant" not in html:
               raise SystemExit("The packaged HTML does not look like StarQuant V27.7")
           print("Android assets now use repository index.html (StarQuant V27.7)")
           PY
