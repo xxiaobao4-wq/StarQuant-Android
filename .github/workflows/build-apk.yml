@@ -1,11 +1,12 @@
-name: Build Build StarQuant V32.3 Premium AI Fix APK
+name: Build StarQuant V27.7 Android APK
 
 on:
   workflow_dispatch:
   push:
     paths:
+      - 'index.html'
       - 'StarQuant-Android-LocalAI-Project.zip'
-      - 'android-patch/**'
+      - 'android-patch/MainActivity.kt'
       - '.github/workflows/build-apk.yml'
 
 permissions:
@@ -27,97 +28,60 @@ jobs:
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" "platform-tools"
-      - name: Extract and patch full project
+      - name: Prepare Android project with V27.7 source
         run: |
           mkdir -p build-src
           unzip -q StarQuant-Android-LocalAI-Project.zip -d build-src
           PROJECT_DIR="$(find build-src -name settings.gradle.kts -print -quit | xargs dirname)"
           test -n "$PROJECT_DIR" && test -f "$PROJECT_DIR/app/build.gradle.kts"
           mkdir -p "$PROJECT_DIR/app/src/main/java/com/starquant/app"
+          mkdir -p "$PROJECT_DIR/app/src/main/assets"
           cp android-patch/MainActivity.kt "$PROJECT_DIR/app/src/main/java/com/starquant/app/MainActivity.kt"
+          cp index.html "$PROJECT_DIR/app/src/main/assets/index.html"
           python3 - "$PROJECT_DIR" <<'PY'
           import pathlib, re, sys
           root = pathlib.Path(sys.argv[1])
           gradle_file = root / "app" / "build.gradle.kts"
           source = gradle_file.read_text()
-          source, n = re.subn(r'(minSdk(?:Version)?\s*=\s*)23\b', r'\g<1>24', source)
-          if n == 0 and not re.search(r'minSdk(?:Version)?\s*=\s*24\b', source):
+          source, n = re.subn(r'(minSdk(?:Version)?\\s*=\\s*)23\\b', r'\\g<1>24', source)
+          if n == 0 and not re.search(r'minSdk(?:Version)?\\s*=\\s*24\\b', source):
               raise SystemExit("Missing minSdk declaration")
           if "sourceCompatibility = JavaVersion.VERSION_17" not in source:
-              source = re.sub(r'(android\s*\{)', r'\1\n    compileOptions {\n        sourceCompatibility = JavaVersion.VERSION_17\n        targetCompatibility = JavaVersion.VERSION_17\n    }', source, count=1)
+              source = re.sub(r'(android\\s*\\{)', r'\\1\\n    compileOptions {\\n        sourceCompatibility = JavaVersion.VERSION_17\\n        targetCompatibility = JavaVersion.VERSION_17\\n    }', source, count=1)
           if 'jvmTarget = "17"' not in source:
-              source = re.sub(r'(android\s*\{)', r'\1\n    kotlinOptions {\n        jvmTarget = "17"\n    }', source, count=1)
-          source = re.sub(r'versionCode\s*=\s*\d+', 'versionCode = 4', source)
-          source = re.sub(r'versionName\s*=\s*"[^"]+"', 'versionName = "32.3-premium-ai-fix"', source)
+              source = re.sub(r'(android\\s*\\{)', r'\\1\\n    kotlinOptions {\\n        jvmTarget = "17"\\n    }', source, count=1)
+          source = re.sub(r'versionCode\\s*=\\s*\\d+', 'versionCode = 5', source)
+          source = re.sub(r'versionName\\s*=\\s*"[^"]+"', 'versionName = "27.7-android"', source)
           gradle_file.write_text(source)
-          html_file = root / "app" / "src" / "main" / "assets" / "index.html"
-          html = html_file.read_text()
-          html = html.replace("本地离线模型 · 无 API 费用", "手机本地 AI · 首次下载模型后可离线使用")
-          html = html.replace("首次使用请点右上角 ⚙ 导入兼容的 MediaPipe .task 模型。导入后可离线聊天。", "首次使用请点右上角 ⚙ 免费下载 AI 模型（约 547 MB）。只下载一次，之后可离线聊天。")
-          html = html.replace("问问行情、指标、交易记录或市场新闻…", "问问股票知识、指标或模拟交易…")
-          adapter = r'''<script id="starquant-android-local-ai-adapter">
-          (() => {
-            const native = window.StarQuantAndroidBridge;
-            if (!native) return;
-            let seq = 0;
-            const pending = new Map();
-            window.__sqResolve = (id, raw) => {
-              const p = pending.get(id); if (!p) return;
-              pending.delete(id);
-              try { const data = JSON.parse(raw); if (data.ok) p.resolve(data); else p.reject(new Error(data.error || '本地 AI 操作失败')); }
-              catch (e) { p.reject(e); }
-            };
-            window.__sqDownloadProgress = (percent, message) => {
-              const status = document.getElementById('sqV31AIStatus');
-              if (status) status.textContent = message || (percent >= 0 ? 'AI 模型下载 ' + percent + '%' : 'AI 模型下载失败');
-            };
-            const call = (method, ...args) => new Promise((resolve, reject) => {
-              const id = 'sq' + (++seq); pending.set(id, {resolve, reject});
-              try { native[method](...args, id); } catch (e) { pending.delete(id); reject(e); }
-            });
-            window.StarQuantLocalAI = {
-              getStatus: async () => JSON.parse(native.getStatus()),
-              downloadModel: () => call('downloadModel'),
-              pickModel: () => call('pickModel'),
-              sendMessage: ({message, history}) => call('generate', message, JSON.stringify(history || []))
-            };
-          })();
-          </script>''';
-          html, count = re.subn(r'<script id="starquant-android-local-ai-adapter">.*?</script>', adapter, html, count=1, flags=re.S)
-          if count != 1: raise SystemExit("Could not patch Android AI bridge in HTML")
-          html = html.replace("本地模型尚未安装 · 点右上角 ⚙ 导入兼容的 .task 模型", "AI 模型尚未安装 · 点右上角 ⚙ 下载免费模型（约 547 MB）")
-          html = html.replace("你好，我是 StarQuant 本地 AI。模型安装后，我可以在手机本机回答问题，不需要 API Key，也不按聊天次数收费。", "你好，我是 StarQuant 本地 AI。首次使用请先下载约 547 MB 的模型，安装后即可离线对话。")
-          pattern = r"\$\('sqV31AIConfig'\)\.addEventListener\('click',async\(\)=>\{.*?\}\);"
-          handler = """$('sqV31AIConfig').addEventListener('click',async()=>{const api=nativeAI();if(!api||!api.getStatus){status.textContent='请安装 StarQuant Android APK。网页预览无法调用手机本地 AI 引擎。';return}try{const s=await api.getStatus();if(s.installed){status.textContent='本地 AI 模型已安装（约 547 MB），可以离线使用。';return}if(!confirm('现在下载免费的 Qwen2.5 本地 AI 模型吗？约 547 MB，建议使用 Wi-Fi。下载完成后无需网络即可聊天。'))return;status.textContent='准备下载 AI 模型…';$('sqV31AIConfig').disabled=true;await api.downloadModel();status.textContent='AI 模型安装完成，可以开始聊天！';}catch(err){status.textContent='AI 模型未安装：'+(err.message||'下载失败，请重试');}finally{$('sqV31AIConfig').disabled=false}});"""
-          html, count = re.subn(pattern, lambda _: handler, html, count=1, flags=re.S)
-          if count != 1: raise SystemExit("Could not patch AI model download button")
-          html_file.write_text(html)
-          print("Patched Android bridge, model download flow, Java/Kotlin 17 and minSdk 24")
+          html = (root / "app" / "src" / "main" / "assets" / "index.html").read_text()
+          if "StarQuant V27" not in html and "STARQUANT" not in html.upper():
+              raise SystemExit("The packaged HTML does not look like StarQuant V27.7")
+          print("Android assets now use repository index.html (StarQuant V27.7)")
           PY
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
-      - name: Move Market World and AI into normal navigation
-        run: python3 android-patch/ui-navigation.py "$PROJECT_DIR"
-      - name: Apply premium visual redesign and clean login screen
-        run: python3 android-patch/premium-ui.py "$PROJECT_DIR"
-      - name: Fix login shortcuts and local AI download
-        run: python3 android-patch/fix-login-ai.py "$PROJECT_DIR"
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
       - name: Build APK
         run: gradle --no-daemon -p "$PROJECT_DIR" assembleDebug
+      - name: Verify APK output
+        run: |
+          APK="$PROJECT_DIR/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          ls -lh "$APK"
+          sha256sum "$APK"
       - uses: actions/upload-artifact@v4
         with:
-          name: StarQuant-V32-FULL-FIXED-APK
+          name: StarQuant-V27.7-Android-APK
           path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
       - name: Publish direct APK download
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v32.3-premium-ai-fix
-          name: StarQuant V32.3 Premium
-          body: "StarQuant V32.2 Premium Android APK. First launch requires downloading the local AI model (about 547 MB)."
+          tag_name: v27.7-android-base
+          name: StarQuant V27.7 Android Base
+          body: "Android package built from the uploaded StarQuant V27.7 HTML source. This is the new canonical base for future updates."
           files: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
           fail_on_unmatched_files: true
           make_latest: true
