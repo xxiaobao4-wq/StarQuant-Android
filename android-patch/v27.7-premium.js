@@ -117,23 +117,29 @@ function status(){try{return window.StarQuantAndroidBridge?JSON.parse(window.Sta
 function installSettingsAiPanel(){
   const page=$('sqSettingsPage');
   const grid=page&&page.querySelector('.sq-settings-grid');
-  if(!grid||$('sqNativeAiSettings'))return;
-  const panel=document.createElement('section');
-  panel.id='sqNativeAiSettings';
-  panel.className='sq-settings-panel sq-settings-wide';
-  panel.style.cssText='border:1px solid rgba(111,163,226,.35);background:linear-gradient(145deg,rgba(20,39,64,.96),rgba(10,20,35,.98));border-radius:16px;padding:16px;margin:0 0 12px';
-  panel.innerHTML='<h3 style="display:flex;align-items:center;gap:8px">🤖 本地 AI 模型 <span style="margin-left:auto;font-size:9px;color:#8fb9ee;letter-spacing:.1em">ON-DEVICE AI</span></h3><p class="sq-settings-desc">下载模型后即可在 StarQuant 聊天中使用本地 AI。模型保存在本机，无需 API Key。首次下载约 500MB，请连接 Wi-Fi 并保持应用开启。</p><div class="sq-setting-row"><span>模型状态</span><b id="sqNativeAiStatus">正在检查…</b></div><div id="sqNativeAiProgress" style="height:6px;border-radius:99px;background:#24364e;overflow:hidden;margin:10px 0 13px"><i id="sqNativeAiProgressFill" style="display:block;width:0%;height:100%;background:linear-gradient(90deg,#4b9ce8,#8d80ed);border-radius:99px;transition:width .2s"></i></div><button type="button" id="sqNativeAiButton" class="btn btn-primary btn-lg" style="width:100%;border-radius:12px">下载 AI 模型</button><small style="display:block;margin-top:9px;color:#91a5c2;line-height:1.5">模型下载完成后，返回聊天窗口即可使用 AI。若下载中断，可再次点击继续重试。</small>';
-  grid.insertBefore(panel,grid.firstChild);
+  if(!grid)return;
+  let panel=$('sqNativeAiSettings');
+  if(!panel){
+    panel=document.createElement('section');
+    panel.id='sqNativeAiSettings';
+    panel.className='sq-settings-panel sq-settings-wide';
+    panel.style.cssText='border:1px solid rgba(111,163,226,.35);background:linear-gradient(145deg,rgba(20,39,64,.96),rgba(10,20,35,.98));border-radius:16px;padding:16px;margin:0 0 12px';
+    panel.innerHTML='<h3 style="display:flex;align-items:center;gap:8px">🤖 本地 AI 模型 <span style="margin-left:auto;font-size:9px;color:#8fb9ee;letter-spacing:.1em">ON-DEVICE AI</span></h3><p class="sq-settings-desc">下载模型后即可在 StarQuant 聊天中使用本地 AI。模型保存在本机，无需 API Key。首次下载约 500MB，请连接 Wi-Fi 并保持应用开启。</p><div class="sq-setting-row"><span>模型状态</span><b id="sqNativeAiStatus">正在检查…</b></div><div id="sqNativeAiProgress" style="height:6px;border-radius:99px;background:#24364e;overflow:hidden;margin:10px 0 13px"><i id="sqNativeAiProgressFill" style="display:block;width:0%;height:100%;background:linear-gradient(90deg,#4b9ce8,#8d80ed);border-radius:99px;transition:width .2s"></i></div><button type="button" id="sqNativeAiButton" class="btn btn-primary btn-lg" style="width:100%;border-radius:12px">下载 AI 模型</button><small style="display:block;margin-top:9px;color:#91a5c2;line-height:1.5">模型下载完成后，返回聊天窗口即可使用 AI。若下载中断，可再次点击继续重试。</small>';
+    grid.insertBefore(panel,grid.firstChild);
+  }
+  if(panel.dataset.sqAiBound==='1')return;
+  panel.dataset.sqAiBound='1';
   const button=$('sqNativeAiButton'),label=$('sqNativeAiStatus'),fill=$('sqNativeAiProgressFill');
+  if(!button||!label)return;
   const refresh=()=>{
     const st=status();
     if(!st){label.textContent='本地 AI 引擎不可用';button.textContent='当前设备暂不支持';button.disabled=true;}
-    else if(st.installed){label.textContent='已安装，可在聊天中使用';button.textContent='AI 模型已就绪';button.disabled=true;fill.style.width='100%';}
+    else if(st.installed){label.textContent='已安装，可在聊天中使用';button.textContent='AI 模型已就绪';button.disabled=true;if(fill)fill.style.width='100%';}
     else{label.textContent='尚未下载模型（约 500MB）';button.textContent='下载 AI 模型';button.disabled=false;}
   };
   button.addEventListener('click',async()=>{
     button.disabled=true;button.textContent='正在启动下载…';label.textContent='正在连接模型服务器，请保持应用开启';
-    try{await callNative('downloadModel');label.textContent='模型安装完成，可返回聊天使用';button.textContent='AI 模型已就绪';fill.style.width='100%';}
+    try{await callNative('downloadModel');label.textContent='模型安装完成，可返回聊天使用';button.textContent='AI 模型已就绪';if(fill)fill.style.width='100%';}
     catch(e){label.textContent='下载失败：'+e.message;button.textContent='重新下载 AI 模型';button.disabled=false;}
   });
   refresh();
