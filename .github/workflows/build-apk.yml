@@ -79,7 +79,7 @@ jobs:
           if friend_old not in html: raise SystemExit("Friend handler not found")
           html = html.replace(friend_old, friend_new, 1)
           add_old = "function addFriendMessage(id,from,txt){const arr=getFriendItems(id);arr.push({from,text:txt,time:Date.now()});saveFriendItems(id,arr);if(activeFriend===id&&friendsView&&friendsView.style.display!=='none'){const oldTop=friendFeed.scrollTop;const oldHeight=friendFeed.scrollHeight;friendFeed.appendChild(friendBubble(arr[arr.length-1]));friendFeed.scrollTop=oldTop;}}"
-          add_new = "function addFriendMessage(id,from,txt){const arr=getFriendItems(id);arr.push({from,text:txt,time:Date.now()});saveFriendItems(id,arr);if(activeFriend===id&&friendsView&&friendsView.style.display!=='none'){friendFeed.appendChild(friendBubble(arr[arr.length-1]));if(from==='me'){friendFeed.scrollTop=friendFeed.scrollHeight;requestAnimationFrame(()=>{friendFeed.scrollTop=friendFeed.scrollHeight;});}}}"
+          add_new = "function addFriendMessage(id,from,txt){const arr=getFriendItems(id);const followBottom=friendFeed.scrollHeight-friendFeed.scrollTop-friendFeed.clientHeight<80;arr.push({from,text:txt,time:Date.now()});saveFriendItems(id,arr);if(activeFriend===id&&friendsView&&friendsView.style.display!=='none'){friendFeed.appendChild(friendBubble(arr[arr.length-1]));if(from==='me'||followBottom){friendFeed.scrollTop=friendFeed.scrollHeight;requestAnimationFrame(()=>{friendFeed.scrollTop=friendFeed.scrollHeight;});}}}"
           if add_old not in html: raise SystemExit("Friend scroll handler not found")
           html = html.replace(add_old, add_new, 1)
           html = html.replace('<b>StarQuant 客服中心</b>', '<b>StarQuant AI 聊天</b>')
@@ -87,6 +87,7 @@ jobs:
           html = html.replace('接待专员', 'AI 聊天伙伴')
           html = html.replace('客服服务 · 可咨询账户、交易、行情与操作问题', '本地 AI 对话 · 可讨论账户操作、模拟行情与应用事件')
           html = html.replace('StarQuant AI · 免费助手', 'StarQuant AI · 好友模式')
+          html = html.replace('const followBottom=false; // 新消息不再强制把阅读视角拉到最底部', 'const followBottom=groupFeed.scrollHeight-groupFeed.scrollTop-groupFeed.clientHeight<80;')
           html_path.write_text(html)
           print("Injected Qwen group and friend chat plus send-to-bottom fixes.")
           PY
