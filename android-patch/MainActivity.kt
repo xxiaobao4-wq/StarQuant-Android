@@ -1,6 +1,12 @@
 package com.starquant.app
 
 import android.net.Uri
+import android.content.Intent
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.pm.PackageInstaller
+import android.os.Build
 import android.os.Bundle
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
@@ -28,6 +34,8 @@ class MainActivity : ComponentActivity() {
         private const val MODEL_NAME = "starquant-qwen2.5-0.5b-q8.task"
         private const val MODEL_URL = "https://huggingface.co/litert-community/Qwen2.5-0.5B-Instruct/resolve/main/Qwen2.5-0.5B-Instruct_multi-prefill-seq_q8_ekv1280.task?download=true"
         private const val MIN_MODEL_BYTES = 400L * 1024L * 1024L
+        private const val RELEASE_API = "https://api.github.com/repos/xxiaobao4-wq/StarQuant-Android/releases/latest"
+        private const val INSTALL_ACTION = "com.starquant.app.INSTALL_STATUS"
     }
 
     private val modelPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
@@ -76,6 +84,107 @@ class MainActivity : ComponentActivity() {
         runOnUiThread {
             if (::web.isInitialized) {
                 web.evaluateJavascript("window.__sqDownloadProgress && window.__sqDownloadProgress($percent, $safeMessage);", null)
+            }
+        }
+    }
+
+    private fun latestRelease(): JSONObject {
+        val connection = (URL(RELEASE_API).openConnection() as HttpURLConnection).apply {
+            connectTimeout = 20000
+            readTimeout = 30000
+            setRequestProperty("Accept", "application/vnd.github+json")
+            setRequestProperty("User-Agent", "StarQuant-Android")
+        }
+        try {
+            require(connection.responseCode in 200..299) { "无法检查更新（HTTP ${connection.responseCode}）" }
+            val body = connection.inputStream.bufferedReader().use { it.readText() }
+            val release = JSONObject(body)
+            val assets = release.optJSONArray("assets") ?: JSONArray()
+            var apk: JSONObject? = null
+            for (i in 0 until assets.length()) {
+                val item = assets.optJSONObject(i) ?: continue
+                if (item.optString("name").endsWith(".apk", true)) { apk = item; break }
+            }
+            requireNotNull(apk) { "最新版本暂时没有可下载的 APK" }
+            return JSONObject()
+                .put("version", release.optString("tag_name"))
+                .put("url", apk!!.optString("browser_download_url"))
+                .put("notes", release.optString("body").take(1200))
+        } finally { connection.disconnect() }
+    }
+
+    private fun checkUpdate(callbackId: String) {
+        worker.execute {
+            try {
+                val latest = latestRelease()
+                val current = packageManager.getPackageInfo(packageName, 0).versionName ?: ""
+                val remote = latest.optString("version").removePrefix("v")
+                val available = remote != current
+                runOnUiThread {
+                    resolve(callbackId, JSONObject().put("ok", true).put("available", available)
+                        .put("currentVersion", current).put("latestVersion", remote)
+                        .put("url", latest.optString("url")).put("notes", latest.optString("notes")))
+                }
+            } catch (e: Exception) {
+                runOnUiThread { resolve(callbackId, JSONObject().put("ok", false).put("error", e.message ?: "检查更新失败")) }
+            }
+        }
+    }
+
+    private fun installLatestUpdate(callbackId: String) {
+        worker.execute {
+            var sessionId = -1
+            try {
+                val release = latestRelease()
+                val apkFile = File(cacheDir, "starquant-update.apk")
+                notifyProgress(0, "正在下载 StarQuant 更新…")
+                val connection = (URL(release.optString("url")).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 30000
+                    readTimeout = 60000
+                    instanceFollowRedirects = true
+                    setRequestProperty("User-Agent", "StarQuant-Android")
+                }
+                try {
+                    require(connection.responseCode in 200..299) { "APK 下载失败（HTTP ${connection.responseCode}）" }
+                    val total = connection.contentLengthLong
+                    connection.inputStream.use { input ->
+                        apkFile.outputStream().buffered().use { output ->
+                            val buffer = ByteArray(256 * 1024)
+                            var done = 0L
+                            while (true) {
+                                val count = input.read(buffer)
+                                if (count < 0) break
+                                output.write(buffer, 0, count)
+                                done += count
+                                if (total > 0) notifyProgress((done * 100 / total).toInt().coerceIn(0, 99), "正在下载更新：${(done * 100 / total).toInt()}%")
+                            }
+                        }
+                    }
+                } finally { connection.disconnect() }
+                require(apkFile.length() > 10L * 1024L * 1024L) { "下载的 APK 文件不完整" }
+                notifyProgress(100, "下载完成，正在交给 Android 安装程序…")
+                val installer = packageManager.packageInstaller
+                val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
+                sessionId = installer.createSession(params)
+                installer.openSession(sessionId).use { session ->
+                    apkFile.inputStream().use { input ->
+                        session.openWrite("starquant-update.apk", 0, apkFile.length()).use { output ->
+                            input.copyTo(output)
+                            session.fsync(output)
+                        }
+                    }
+                    val intent = Intent(this, InstallStatusReceiver::class.java).setAction(INSTALL_ACTION)
+                    val pending = PendingIntent.getBroadcast(
+                        this, sessionId, intent,
+                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
+                    )
+                    session.commit(pending.intentSender)
+                }
+                apkFile.delete()
+                runOnUiThread { resolve(callbackId, JSONObject().put("ok", true).put("started", true).put("version", release.optString("version"))) }
+            } catch (e: Exception) {
+                if (sessionId >= 0) try { packageManager.packageInstaller.abandonSession(sessionId) } catch (_: Exception) {}
+                runOnUiThread { resolve(callbackId, JSONObject().put("ok", false).put("error", e.message ?: "安装更新失败")) }
             }
         }
     }
@@ -188,7 +297,7 @@ class MainActivity : ComponentActivity() {
                 .toString()
         }
 
-        @JavascriptInterface fun downloadModel(callbackId: String) { this@MainActivity.downloadModel(callbackId) }
+        @JavascriptInterface fun downloadModel(callbackId: String) { this@MainActivity.downloadModel(callbackId) }\n        @JavascriptInterface fun checkUpdate(callbackId: String) { this@MainActivity.checkUpdate(callbackId) }\n        @JavascriptInterface fun installUpdate(callbackId: String) { this@MainActivity.installLatestUpdate(callbackId) }
 
         @JavascriptInterface fun pickModel(callbackId: String) {
             pickerCallback = callbackId
@@ -230,5 +339,22 @@ class MainActivity : ComponentActivity() {
         worker.shutdownNow()
         if (::web.isInitialized) web.destroy()
         super.onDestroy()
+    }
+}
+
+class InstallStatusReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        when (intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)) {
+            PackageInstaller.STATUS_PENDING_USER_ACTION -> {
+                val confirm = if (Build.VERSION.SDK_INT >= 33) {
+                    intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
+                } else {
+                    @Suppress("DEPRECATION")
+                    intent.getParcelableExtra(Intent.EXTRA_INTENT) as? Intent
+                }
+                confirm?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                if (confirm != null) context.startActivity(confirm)
+            }
+        }
     }
 }
