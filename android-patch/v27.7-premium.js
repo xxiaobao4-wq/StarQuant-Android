@@ -114,8 +114,19 @@ window.__sqResolve=(id,raw)=>{const p=pending.get(id);if(!p)return;pending.delet
 window.__sqDownloadProgress=(pct,msg)=>{const s=$('sqNativeAiStatus');if(s)s.textContent=msg;const b=$('sqNativeAiButton');if(b&&pct>=0)b.textContent=pct>=100?'AI 已就绪':'下载中 '+pct+'%';};
 function callNative(method,...args){return new Promise((resolve,reject)=>{const bridge=window.StarQuantAndroidBridge;if(!bridge||typeof bridge[method]!=='function'){reject(new Error('Android 本地 AI 引擎不可用'));return;}const id='sqai_'+Date.now()+'_'+(++serial);pending.set(id,r=>r&&r.ok?resolve(r):reject(new Error(r&&r.error||'本地 AI 操作失败')));try{bridge[method](...args,id);}catch(e){pending.delete(id);reject(e);}});}
 function status(){try{return window.StarQuantAndroidBridge?JSON.parse(window.StarQuantAndroidBridge.getStatus()):null;}catch(e){return null;}}
-function installBar(){const view=$('sqChatSupportView');if(!view||$('sqNativeAiBar'))return;const bar=document.createElement('div');bar.id='sqNativeAiBar';bar.style.cssText='display:flex;align-items:center;gap:9px;padding:9px 11px;background:linear-gradient(100deg,#1c304c,#1e2341);border-bottom:1px solid #34465e;color:#dceaff;font-size:11px';bar.innerHTML='<div style="flex:1;min-width:0"><b>StarQuant 本地 AI · Qwen 0.5B</b><br><small id="sqNativeAiStatus">正在检查模型状态…</small></div><button type="button" id="sqNativeAiButton" style="border:1px solid #628bc0;border-radius:10px;padding:8px;background:#315c91;color:white;font-size:11px">检查 AI</button>';const staff=$('sqChatStaffSelect');view.insertBefore(bar,staff||view.firstChild);const b=$('sqNativeAiButton'),label=$('sqNativeAiStatus');const refresh=()=>{const st=status();if(!st){label.textContent='Android AI 引擎不可用';b.textContent='不可用';b.disabled=true;}else if(st.installed){label.textContent='模型已安装，首次对话时自动载入';b.textContent='模型已安装';b.disabled=true;}else{label.textContent='首次需下载约 500MB 模型，建议使用 Wi-Fi';b.textContent='下载离线 AI';b.disabled=false;}};b.addEventListener('click',async()=>{b.disabled=true;label.textContent='正在下载模型…';try{await callNative('downloadModel');label.textContent='模型已安装，可以开始对话。';b.textContent='AI 已就绪';}catch(e){label.textContent='下载失败：'+e.message;b.textContent='重试下载';b.disabled=false;}});refresh();setInterval(refresh,5000);}
-
+function installGlobalAiBar(){
+  const head=document.querySelector('#sqChatPanel .sq-chat-head');
+  if(!head||$('sqNativeAiBar'))return;
+  const bar=document.createElement('div');
+  bar.id='sqNativeAiBar';
+  bar.style.cssText='display:flex;align-items:center;gap:7px;flex:0 0 auto;margin-left:auto;min-width:0';
+  bar.innerHTML='<span id="sqNativeAiStatus" style="display:none;font-size:9px;color:#b9cbe3;max-width:100px;line-height:1.25">检查 AI…</span><button type="button" id="sqNativeAiButton" style="border:1px solid #628bc0;border-radius:9px;padding:8px 9px;background:linear-gradient(135deg,#315c91,#243e68);color:white;font-size:10px;font-weight:700;white-space:nowrap">AI 下载</button>';
+  const close=$('sqChatClose');head.insertBefore(bar,close||null);
+  const button=$('sqNativeAiButton'),label=$('sqNativeAiStatus');
+  const refresh=()=>{const st=status();if(!st){label.textContent='AI 引擎不可用';button.textContent='AI 不可用';button.disabled=true;}else if(st.installed){label.textContent='模型已安装';button.textContent='AI 已就绪';button.disabled=true;}else{label.textContent='首次下载约 500MB';button.textContent='下载 AI 模型';button.disabled=false;}};
+  button.addEventListener('click',async()=>{button.disabled=true;button.textContent='下载中…';label.style.display='inline';label.textContent='正在下载模型，请保持网络连接';try{await callNative('downloadModel');label.textContent='模型安装完成';button.textContent='AI 已就绪';}catch(e){label.textContent='下载失败：'+e.message;button.textContent='重试下载';button.disabled=false;}});
+  refresh();setInterval(refresh,5000);
+}
 /* Market-aware local AI context: only read the simulator's own data, never invent quotes. */
 function marketContext(){
   const out=[];
@@ -142,5 +153,5 @@ function marketContext(){
 window.__SQ_BUILD_MARKET_CONTEXT=marketContext;
 
 window.__SQ_NATIVE_AI_REPLY=async(question,conversation)=>{const st=status();if(!st||!st.installed)throw new Error('尚未安装本地 AI 模型');const history=(conversation||[]).slice(-11,-1).map(x=>({role:x.role==='user'?'user':'assistant',content:String(x.text||'').slice(0,1800)}));const enriched='【当前StarQuant应用上下文】\\n'+marketContext()+'\\n\\n【用户问题】\\n'+String(question||'');const r=await callNative('generate',enriched,JSON.stringify(history));if(!r.reply)throw new Error('AI 没有返回内容');return r.reply;};
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{installBar();installBrandMarks();},{once:true});else{installBar();installBrandMarks();}new MutationObserver(()=>{if(!$('sqNativeAiBar'))installBar();installBrandMarks();}).observe(document.documentElement,{childList:true,subtree:true});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{installGlobalAiBar();installBrandMarks();},{once:true});else{installGlobalAiBar();installBrandMarks();}new MutationObserver(()=>{if(!$('sqNativeAiBar'))installGlobalAiBar();installBrandMarks();}).observe(document.documentElement,{childList:true,subtree:true});
 })();
