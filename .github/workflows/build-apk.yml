@@ -52,8 +52,8 @@ jobs:
               source = re.sub(r'(android\s*\{)', r'\1\n    compileOptions {\n        sourceCompatibility = JavaVersion.VERSION_17\n        targetCompatibility = JavaVersion.VERSION_17\n    }', source, count=1)
           if 'jvmTarget = "17"' not in source:
               source = re.sub(r'(android\s*\{)', r'\1\n    kotlinOptions {\n        jvmTarget = "17"\n    }', source, count=1)
-          source = re.sub(r'versionCode\s*=\s*\d+', 'versionCode = 7', source)
-          source = re.sub(r'versionName\s*=\s*"[^"]+"', 'versionName = "27.7-premium-2"', source)
+          source = re.sub(r'versionCode\s*=\s*\d+', 'versionCode = 8', source)
+          source = re.sub(r'versionName\s*=\s*"[^"]+"', 'versionName = "27.7-premium-3"', source)
           gradle_file.write_text(source)
           html_path = root / "app" / "src" / "main" / "assets" / "index.html"
           html = html_path.read_text()
@@ -106,7 +106,7 @@ jobs:
       - name: Publish direct APK download
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v27.7-premium-2
+          tag_name: v27.7-premium-3
           name: StarQuant V27.7 Premium Upgrade 2
           body: "Premium mobile UI polish, chat scroll behavior, and native Qwen AI integration based on V27.7."
           files: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
