@@ -82,7 +82,7 @@ function marketContext(){
     }
   }catch(e){}
   try{
-    const news=window.__STARQUANT_NEWS&&typeof window.__STARQUANT_NEWS.getLatest==='function'?window.__STARQUANT_NEWS.getLatest():null;
+    const news=window.__STARQUANT_NEWS?(typeof window.__STARQUANT_NEWS.getFeed==='function'?window.__STARQUANT_NEWS.getFeed():typeof window.__STARQUANT_NEWS.getLatest==='function'?window.__STARQUANT_NEWS.getLatest():null):null;
     if(news){const list=Array.isArray(news)?news.slice(0,6):[news];list.forEach(n=>{if(n&&n.title)out.push('应用事件：'+String(n.title).slice(0,180)+(n.up===true?'（模拟利好）':n.up===false?'（模拟利空）':''));});}
   }catch(e){}
   try{
