@@ -297,7 +297,9 @@ class MainActivity : ComponentActivity() {
                 .toString()
         }
 
-        @JavascriptInterface fun downloadModel(callbackId: String) { this@MainActivity.downloadModel(callbackId) }\n        @JavascriptInterface fun checkUpdate(callbackId: String) { this@MainActivity.checkUpdate(callbackId) }\n        @JavascriptInterface fun installUpdate(callbackId: String) { this@MainActivity.installLatestUpdate(callbackId) }
+        @JavascriptInterface fun downloadModel(callbackId: String) { this@MainActivity.downloadModel(callbackId) }
+        @JavascriptInterface fun checkUpdate(callbackId: String) { this@MainActivity.checkUpdate(callbackId) }
+        @JavascriptInterface fun installUpdate(callbackId: String) { this@MainActivity.installLatestUpdate(callbackId) }
 
         @JavascriptInterface fun pickModel(callbackId: String) {
             pickerCallback = callbackId
