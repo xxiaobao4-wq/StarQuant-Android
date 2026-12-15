@@ -111,21 +111,32 @@ document.head.appendChild(mobileCss);
 
 let serial=0;const pending=new Map();
 window.__sqResolve=(id,raw)=>{const p=pending.get(id);if(!p)return;pending.delete(id);try{p(JSON.parse(raw));}catch(e){p({ok:false,error:'AI 返回格式错误'});}};
-window.__sqDownloadProgress=(pct,msg)=>{const s=$('sqNativeAiStatus');if(s)s.textContent=msg;const b=$('sqNativeAiButton');if(b&&pct>=0)b.textContent=pct>=100?'AI 已就绪':'下载中 '+pct+'%';};
+window.__sqDownloadProgress=(pct,msg)=>{const s=$('sqNativeAiStatus');if(s)s.textContent=msg;const b=$('sqNativeAiButton');if(b&&pct>=0)b.textContent=pct>=100?'AI 模型已就绪':'下载中 '+pct+'%';const f=$('sqNativeAiProgressFill');if(f&&pct>=0)f.style.width=Math.max(0,Math.min(100,pct))+'%';};
 function callNative(method,...args){return new Promise((resolve,reject)=>{const bridge=window.StarQuantAndroidBridge;if(!bridge||typeof bridge[method]!=='function'){reject(new Error('Android 本地 AI 引擎不可用'));return;}const id='sqai_'+Date.now()+'_'+(++serial);pending.set(id,r=>r&&r.ok?resolve(r):reject(new Error(r&&r.error||'本地 AI 操作失败')));try{bridge[method](...args,id);}catch(e){pending.delete(id);reject(e);}});}
 function status(){try{return window.StarQuantAndroidBridge?JSON.parse(window.StarQuantAndroidBridge.getStatus()):null;}catch(e){return null;}}
-function installGlobalAiBar(){
-  const head=document.querySelector('#sqChatPanel .sq-chat-head');
-  if(!head||$('sqNativeAiBar'))return;
-  const bar=document.createElement('div');
-  bar.id='sqNativeAiBar';
-  bar.style.cssText='display:flex;align-items:center;gap:7px;flex:0 0 auto;margin-left:auto;min-width:0';
-  bar.innerHTML='<span id="sqNativeAiStatus" style="display:none;font-size:9px;color:#b9cbe3;max-width:100px;line-height:1.25">检查 AI…</span><button type="button" id="sqNativeAiButton" style="border:1px solid #628bc0;border-radius:9px;padding:8px 9px;background:linear-gradient(135deg,#315c91,#243e68);color:white;font-size:10px;font-weight:700;white-space:nowrap">AI 下载</button>';
-  const close=$('sqChatClose');head.insertBefore(bar,close||null);
-  const button=$('sqNativeAiButton'),label=$('sqNativeAiStatus');
-  const refresh=()=>{const st=status();if(!st){label.textContent='AI 引擎不可用';button.textContent='AI 不可用';button.disabled=true;}else if(st.installed){label.textContent='模型已安装';button.textContent='AI 已就绪';button.disabled=true;}else{label.textContent='首次下载约 500MB';button.textContent='下载 AI 模型';button.disabled=false;}};
-  button.addEventListener('click',async()=>{button.disabled=true;button.textContent='下载中…';label.style.display='inline';label.textContent='正在下载模型，请保持网络连接';try{await callNative('downloadModel');label.textContent='模型安装完成';button.textContent='AI 已就绪';}catch(e){label.textContent='下载失败：'+e.message;button.textContent='重试下载';button.disabled=false;}});
-  refresh();setInterval(refresh,5000);
+function installSettingsAiPanel(){
+  const page=$('sqSettingsPage');
+  const grid=page&&page.querySelector('.sq-settings-grid');
+  if(!grid||$('sqNativeAiSettings'))return;
+  const panel=document.createElement('section');
+  panel.id='sqNativeAiSettings';
+  panel.className='sq-settings-panel sq-settings-wide';
+  panel.style.cssText='border:1px solid rgba(111,163,226,.35);background:linear-gradient(145deg,rgba(20,39,64,.96),rgba(10,20,35,.98));border-radius:16px;padding:16px;margin:0 0 12px';
+  panel.innerHTML='<h3 style="display:flex;align-items:center;gap:8px">🤖 本地 AI 模型 <span style="margin-left:auto;font-size:9px;color:#8fb9ee;letter-spacing:.1em">ON-DEVICE AI</span></h3><p class="sq-settings-desc">下载模型后即可在 StarQuant 聊天中使用本地 AI。模型保存在本机，无需 API Key。首次下载约 500MB，请连接 Wi-Fi 并保持应用开启。</p><div class="sq-setting-row"><span>模型状态</span><b id="sqNativeAiStatus">正在检查…</b></div><div id="sqNativeAiProgress" style="height:6px;border-radius:99px;background:#24364e;overflow:hidden;margin:10px 0 13px"><i id="sqNativeAiProgressFill" style="display:block;width:0%;height:100%;background:linear-gradient(90deg,#4b9ce8,#8d80ed);border-radius:99px;transition:width .2s"></i></div><button type="button" id="sqNativeAiButton" class="btn btn-primary btn-lg" style="width:100%;border-radius:12px">下载 AI 模型</button><small style="display:block;margin-top:9px;color:#91a5c2;line-height:1.5">模型下载完成后，返回聊天窗口即可使用 AI。若下载中断，可再次点击继续重试。</small>';
+  grid.insertBefore(panel,grid.firstChild);
+  const button=$('sqNativeAiButton'),label=$('sqNativeAiStatus'),fill=$('sqNativeAiProgressFill');
+  const refresh=()=>{
+    const st=status();
+    if(!st){label.textContent='本地 AI 引擎不可用';button.textContent='当前设备暂不支持';button.disabled=true;}
+    else if(st.installed){label.textContent='已安装，可在聊天中使用';button.textContent='AI 模型已就绪';button.disabled=true;fill.style.width='100%';}
+    else{label.textContent='尚未下载模型（约 500MB）';button.textContent='下载 AI 模型';button.disabled=false;}
+  };
+  button.addEventListener('click',async()=>{
+    button.disabled=true;button.textContent='正在启动下载…';label.textContent='正在连接模型服务器，请保持应用开启';
+    try{await callNative('downloadModel');label.textContent='模型安装完成，可返回聊天使用';button.textContent='AI 模型已就绪';fill.style.width='100%';}
+    catch(e){label.textContent='下载失败：'+e.message;button.textContent='重新下载 AI 模型';button.disabled=false;}
+  });
+  refresh();
 }
 /* Market-aware local AI context: only read the simulator's own data, never invent quotes. */
 function marketContext(){
@@ -153,5 +164,5 @@ function marketContext(){
 window.__SQ_BUILD_MARKET_CONTEXT=marketContext;
 
 window.__SQ_NATIVE_AI_REPLY=async(question,conversation)=>{const st=status();if(!st||!st.installed)throw new Error('尚未安装本地 AI 模型');const history=(conversation||[]).slice(-11,-1).map(x=>({role:x.role==='user'?'user':'assistant',content:String(x.text||'').slice(0,1800)}));const enriched='【当前StarQuant应用上下文】\\n'+marketContext()+'\\n\\n【用户问题】\\n'+String(question||'');const r=await callNative('generate',enriched,JSON.stringify(history));if(!r.reply)throw new Error('AI 没有返回内容');return r.reply;};
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{installGlobalAiBar();installBrandMarks();},{once:true});else{installGlobalAiBar();installBrandMarks();}new MutationObserver(()=>{if(!$('sqNativeAiBar'))installGlobalAiBar();installBrandMarks();}).observe(document.documentElement,{childList:true,subtree:true});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{installSettingsAiPanel();installBrandMarks();},{once:true});else{installSettingsAiPanel();installBrandMarks();}new MutationObserver(()=>{if(!$('sqNativeAiSettings'))installSettingsAiPanel();installBrandMarks();}).observe(document.documentElement,{childList:true,subtree:true});
 })();
