@@ -201,7 +201,7 @@ class MainActivity : ComponentActivity() {
                     if (llm == null) initializeModel()
                     val history = try { JSONArray(historyJson) } catch (_: Exception) { JSONArray() }
                     val prompt = StringBuilder()
-                    prompt.append("<|im_start|>system\n你是 StarQuant 的中文 AI 助手，擅长解释股票基础知识、技术指标和模拟交易记录。回答自然、准确、简洁。没有实时联网行情，不得编造价格、新闻或账户数据；不确定时明确说明。<|im_end|>\n")
+                    prompt.append("<|im_start|>system\n你是 StarQuant 的中文聊天 AI，擅长自然多轮聊天、解释股票基础知识、技术指标、模拟行情和用户提供的持仓记录。必须使用简体中文，输出完整通顺的中文句子，绝不输出乱码、无意义字符或随机拉丁字母。语气像真实聊天伙伴，先回应用户的问题，再解释。可使用应用传入的模拟行情上下文，但必须说明这是模拟数据，不是实时行情。没有提供的数据不得编造价格、新闻或账户状态；不确定时明确说明。<|im_end|>\n")
                     val start = (history.length() - 8).coerceAtLeast(0)
                     for (i in start until history.length()) {
                         val item = history.optJSONObject(i) ?: continue
