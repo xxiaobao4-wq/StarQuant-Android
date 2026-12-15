@@ -52,8 +52,8 @@ jobs:
               source = re.sub(r'(android\s*\{)', r'\1\n    compileOptions {\n        sourceCompatibility = JavaVersion.VERSION_17\n        targetCompatibility = JavaVersion.VERSION_17\n    }', source, count=1)
           if 'jvmTarget = "17"' not in source:
               source = re.sub(r'(android\s*\{)', r'\1\n    kotlinOptions {\n        jvmTarget = "17"\n    }', source, count=1)
-          source = re.sub(r'versionCode\s*=\s*\d+', 'versionCode = 8', source)
-          source = re.sub(r'versionName\s*=\s*"[^"]+"', 'versionName = "27.7-premium-3"', source)
+          source = re.sub(r'versionCode\s*=\s*\d+', 'versionCode = 9', source)
+          source = re.sub(r'versionName\s*=\s*"[^"]+"', 'versionName = "27.7-premium-4"', source)
           gradle_file.write_text(source)
           html_path = root / "app" / "src" / "main" / "assets" / "index.html"
           html = html_path.read_text()
@@ -71,7 +71,7 @@ jobs:
               raise SystemExit("Expected one closing body tag in V27.7 HTML.")
           html = html.replace(marker, '<script src="v27.7-premium.js"></script>\n' + marker, 1)
           group_old = """    }else{\n      groupReply(q,'');\n    }\n    // 群聊只由虚构群友角色回应；免费 AI 助手仅保留在客服页面。"""
-          group_new = """    }else{\n      const recent=groupItems.slice(-12).map(x=>({role:x.me?'user':'assistant',text:x.text}));\n      Promise.resolve(window.__SQ_NATIVE_AI_REPLY(q,recent)).then(reply=>groupSay('StarQuant AI','AI 讨论伙伴',reply,false,'')).catch(err=>groupSay('系统提示','AI 状态','本地 AI 暂时无法回复：'+(err.message||'请稍后重试'),false,''));\n    }\n    requestAnimationFrame(()=>{groupFeed.scrollTop=groupFeed.scrollHeight;requestAnimationFrame(()=>{groupFeed.scrollTop=groupFeed.scrollHeight;});});\n    // 群聊由本地 Qwen 回复。"""
+          group_new = """    }\n    const recent=groupItems.slice(-12).map(x=>({role:x.sender===account?'user':'assistant',text:x.text}));\n    Promise.resolve(window.__SQ_NATIVE_AI_REPLY(q,recent)).then(reply=>groupSay('StarQuant AI','AI 讨论伙伴',reply,false,'')).catch(err=>groupSay('系统提示','AI 状态','本地 AI 暂时无法回复：'+(err.message||'请稍后重试'),false,''));\n    requestAnimationFrame(()=>{groupFeed.scrollTop=groupFeed.scrollHeight;requestAnimationFrame(()=>{groupFeed.scrollTop=groupFeed.scrollHeight;});});\n    // 保留市场情绪反应，并让本地 Qwen 参与每次讨论。"""
           if group_old not in html: raise SystemExit("Stock group handler not found")
           html = html.replace(group_old, group_new, 1)
           friend_old = "friendForm?.addEventListener('submit',e=>{e.preventDefault();const q=(friendInput.value||'').trim();if(!q)return;const id=activeFriend;addFriendMessage(id,'me',q);friendInput.value='';friendInput.focus();setTimeout(()=>{const hit=friendKeywordReply(id,q);const reply=hit||friendContextReply(id,q);addFriendMessage(id,'friend',reply);},650+Math.random()*850);});"
@@ -85,6 +85,22 @@ jobs:
           html_path.write_text(html)
           print("Injected Qwen group and friend chat plus send-to-bottom fixes.")
           PY
+          manifest_path = root / "app" / "src" / "main" / "AndroidManifest.xml"
+          manifest = manifest_path.read_text()
+          manifest = re.sub(r'android:icon="[^"]+"', 'android:icon="@drawable/ic_starquant_launcher"', manifest)
+          if 'android:icon=' not in manifest:
+              manifest = manifest.replace('<application', '<application android:icon="@drawable/ic_starquant_launcher"', 1)
+          manifest = re.sub(r'android:label="[^"]+"', 'android:label="StarQuant"', manifest)
+          manifest_path.write_text(manifest)
+          drawable = root / "app" / "src" / "main" / "res" / "drawable"
+          drawable.mkdir(parents=True, exist_ok=True)
+          (drawable / "ic_starquant_launcher.xml").write_text("""<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+            <path android:fillColor="#080E1A" android:pathData="M0,0h108v108h-108z"/>
+            <path android:fillColor="#18294A" android:pathData="M54,7a47,47 0,1 0,0.1 0z"/>
+            <path android:fillColor="#D8B66D" android:pathData="M54,18 L61,39 L83,39 L65,52 L72,74 L54,61 L36,74 L43,52 L25,39 L47,39 Z"/>
+            <path android:fillColor="#EAF2FF" android:pathData="M53,33 L60,46 L73,50 L60,56 L56,71 L49,58 L35,54 L48,48 Z"/>
+            <path android:fillColor="#5EA5F2" android:pathData="M18,83 L32,70 L42,78 L54,65 L65,73 L81,56 L88,62 L66,88 L54,80 L42,92 L31,84 L22,92 Z"/>
+          </vector>""", encoding="utf-8")
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
       - uses: gradle/actions/setup-gradle@v4
         with:
@@ -106,9 +122,9 @@ jobs:
       - name: Publish direct APK download
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v27.7-premium-3
-          name: StarQuant V27.7 Premium Upgrade 2
-          body: "Premium mobile UI polish, chat scroll behavior, and native Qwen AI integration based on V27.7."
+          tag_name: v27.7-premium-4
+          name: StarQuant V27.7 Premium Mobile AI Upgrade 4
+          body: "V27.7 mobile-first redesign, improved chat scrolling, market-aware local Qwen AI for support/group/friend chat, and StarQuant launcher branding."
           files: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
           fail_on_unmatched_files: true
           make_latest: true
