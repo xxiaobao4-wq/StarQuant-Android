@@ -94,5 +94,5 @@ function marketContext(){
 window.__SQ_BUILD_MARKET_CONTEXT=marketContext;
 
 window.__SQ_NATIVE_AI_REPLY=async(question,conversation)=>{const st=status();if(!st||!st.installed)throw new Error('尚未安装本地 AI 模型');const history=(conversation||[]).slice(-11,-1).map(x=>({role:x.role==='user'?'user':'assistant',content:String(x.text||'').slice(0,1800)}));const enriched='【当前StarQuant应用上下文】\\n'+marketContext()+'\\n\\n【用户问题】\\n'+String(question||'');const r=await callNative('generate',enriched,JSON.stringify(history));if(!r.reply)throw new Error('AI 没有返回内容');return r.reply;};
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',installBar,{once:true});else installBar();new MutationObserver(()=>{if(!$('sqNativeAiBar'))installBar();}).observe(document.documentElement,{childList:true,subtree:true});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{installBar();installBrandMarks();},{once:true});else{installBar();installBrandMarks();}new MutationObserver(()=>{if(!$('sqNativeAiBar'))installBar();installBrandMarks();}).observe(document.documentElement,{childList:true,subtree:true});
 })();
