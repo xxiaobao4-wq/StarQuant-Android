@@ -173,6 +173,25 @@ window.__SQ_BUILD_MARKET_CONTEXT=marketContext;
 window.__SQ_NATIVE_AI_REPLY=async(question,conversation)=>{const st=status();if(!st||!st.installed)throw new Error('尚未安装本地 AI 模型');const history=(conversation||[]).slice(-11,-1).map(x=>({role:x.role==='user'?'user':'assistant',content:String(x.text||'').slice(0,1800)}));const enriched='【当前StarQuant应用上下文】\\n'+marketContext()+'\\n\\n【用户问题】\\n'+String(question||'');const r=await callNative('generate',enriched,JSON.stringify(history));if(!r.reply)throw new Error('AI 没有返回内容');return r.reply;};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{installSettingsAiPanel();installUpdatePanel();},{once:true});else{installSettingsAiPanel();installUpdatePanel();}let settingsPanelQueued=false;new MutationObserver(()=>{if(settingsPanelQueued)return;settingsPanelQueued=true;requestAnimationFrame(()=>{settingsPanelQueued=false;if(!$('sqNativeAiSettings'))installSettingsAiPanel();if(!$('sqUpdatePanel'))installUpdatePanel();});}).observe(document.documentElement,{childList:true,subtree:true});
 
+
+/* V27.7 mobile scroll repair: restore document scrolling and correctly size nested chat/feed scrollers. */
+(()=>{
+ const style=document.createElement('style');style.id='sq-v277-mobile-scroll-repair';
+ style.textContent=`
+ html,body{height:auto!important;min-height:100%!important;overflow-x:hidden!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-y!important;overscroll-behavior-y:auto!important}
+ body{position:relative!important;touch-action:pan-y!important}
+ .app{height:auto!important;min-height:100dvh!important;overflow:visible!important;overflow-x:clip!important;touch-action:pan-y!important}
+ .app.authenticated{min-height:100dvh!important}
+ #sqIGOverlay{touch-action:pan-y!important}
+ #sqIGOverlay .sq-ig-content{height:auto!important;min-height:0!important;flex:1 1 0!important;overflow:hidden!important}
+ #sqIGOverlay #sqSocialFeedView,#sqIGOverlay #sqChatSupportView,#sqIGOverlay #sqChatGroupView,#sqIGOverlay #sqChatFriendsView{min-height:0!important;min-width:0!important;flex:1 1 0!important}
+ #sqIGOverlay #sqSocialFeedList,#sqIGOverlay #sqChatMessages,#sqIGOverlay #sqChatGroupFeed,#sqIGOverlay #sqFriendFeed{height:auto!important;min-height:0!important;max-height:none!important;flex:1 1 0!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;overflow-x:hidden!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior-y:contain!important;touch-action:pan-y!important;pointer-events:auto!important}
+ #sqIGOverlay #sqChatMessages>.sq-chat-row,#sqIGOverlay #sqFriendFeed>.sq-chat-row,#sqIGOverlay #sqChatGroupFeed>.sq-group-msg,#sqIGOverlay #sqSocialFeedList>.sq-social-post{flex:0 0 auto!important}
+ @media(max-width:700px){html,body,.app{overscroll-behavior-y:auto!important}#sqIGOverlay #sqSocialFeedList,#sqIGOverlay #sqChatMessages,#sqIGOverlay #sqChatGroupFeed,#sqIGOverlay #sqFriendFeed{-webkit-overflow-scrolling:touch!important;touch-action:pan-y!important}}
+ `;
+ document.head.appendChild(style);
+})();
+
 /* V27.7 Premium overall polish: exchange rows, hierarchy, touch targets and safe-area layout. */
 (()=>{
  const style=document.createElement('style');style.id='sq-v277-overall-upgrade';
