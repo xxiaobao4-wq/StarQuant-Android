@@ -221,4 +221,71 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  `;
  document.head.appendChild(style);
 })();
+
+/* V27.7 tactile feedback + premium virtual top-up checkout */
+(()=>{
+ const style=document.createElement('style');style.id='sq-v277-tactile-checkout';
+ style.textContent=`
+ button,.btn,[role="button"],.amt-item,.pay-item,.page-tab,.sq-home-quick-item{-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .14s cubic-bezier(.2,.8,.2,1),filter .14s,box-shadow .14s,border-color .14s!important}
+ button:active,.btn:active,[role="button"]:active,.amt-item:active,.pay-item:active,.page-tab:active,.sq-home-quick-item:active{transform:scale(.975)!important;filter:brightness(1.13)!important}
+ button:focus-visible,.btn:focus-visible{outline:2px solid rgba(111,174,255,.9)!important;outline-offset:3px}
+ #payMask .modal{max-width:460px!important;width:min(460px,calc(100vw - 24px))!important;padding:clamp(17px,4vw,24px)!important;border:1px solid rgba(126,174,236,.28)!important;border-radius:24px!important;background:radial-gradient(ellipse at 12% 0%,rgba(61,125,190,.2),transparent 42%),linear-gradient(155deg,#14243a,#0a1220 72%)!important;box-shadow:0 30px 100px rgba(0,0,0,.68),inset 0 1px rgba(255,255,255,.08)!important}
+ #payMask .pay-head{padding-bottom:14px!important;border-bottom:1px solid rgba(157,185,224,.13)!important}
+ #payMask .pay-ico{width:48px!important;height:48px!important;border-radius:15px!important;box-shadow:0 9px 24px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.3)!important}
+ #payMask .pay-title{font-size:16px!important;font-weight:850!important;letter-spacing:.01em}
+ #payMask .pay-subtitle{font-size:10px!important;letter-spacing:.08em!important}
+ #payMask .pay-amount{margin:15px 0 10px!important;padding:14px 15px!important;border:1px solid rgba(103,161,229,.2)!important;border-radius:16px!important;background:linear-gradient(120deg,rgba(57,120,190,.16),rgba(100,86,181,.11))!important}
+ #payMask .pay-amount>b{font-size:26px!important;letter-spacing:-.03em!important;color:#d9eaff!important}
+ #sqPayOrderSummary{display:grid;gap:0;margin:10px 0 13px;padding:4px 13px;border:1px solid rgba(142,173,216,.15);border-radius:14px;background:rgba(255,255,255,.025)}
+ #sqPayOrderSummary .sq-pay-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid rgba(142,173,216,.09);font-size:11px;color:#91a6c3}
+ #sqPayOrderSummary .sq-pay-row:last-child{border-bottom:0}
+ #sqPayOrderSummary b{color:#e4edfb;font-size:11px;text-align:right;overflow-wrap:anywhere}
+ #sqPayOrderSummary .sq-pay-local{display:flex;align-items:center;gap:7px;padding:10px 0 8px;color:#8edcc6;font-size:10px;line-height:1.5}
+ #sqPayOrderSummary .sq-pay-local i{width:7px;height:7px;border-radius:50%;background:#49c99d;box-shadow:0 0 10px #49c99d;flex:none}
+ #payMask .qr-wrap{margin:10px auto 12px!important;width:min(100%,250px)!important;padding:10px!important;border-radius:18px!important;border:1px solid rgba(143,177,224,.18)!important;background:linear-gradient(145deg,#f8fbff,#dfe9f6)!important;box-shadow:0 12px 34px rgba(0,0,0,.22)!important}
+ #payMask #payQrArt{width:100%!important;height:auto!important;max-width:220px!important;border-radius:9px!important}
+ #payMask .pay-meta{display:flex!important;justify-content:space-between!important;gap:10px!important;flex-wrap:wrap!important;margin:10px 0 14px!important;font-size:10px!important;color:#91a6c3!important}
+ #payMask .pay-meta b{color:#dce8f8!important;font-variant-numeric:tabular-nums}
+ #payMask #payConfirm{min-height:50px!important;border-radius:14px!important;font-size:14px!important;font-weight:850!important;letter-spacing:.02em!important;background:linear-gradient(110deg,#247fc0,#477fe0 58%,#7567d8)!important;box-shadow:0 12px 28px rgba(50,112,197,.25),inset 0 1px rgba(255,255,255,.22)!important}
+ #payMask #payCancel{min-height:44px!important;border-radius:13px!important}
+ #payMask .pay-state{border-radius:12px!important}
+ .page-card[data-pages~="deposit"] .balance-line{padding:16px!important;border-radius:16px!important;background:radial-gradient(circle at 90% 10%,rgba(100,174,245,.2),transparent 42%),linear-gradient(120deg,rgba(50,112,173,.18),rgba(105,84,176,.12))!important}
+ .page-card[data-pages~="deposit"] #btnRecharge{min-height:50px!important;border-radius:14px!important;font-size:14px!important;font-weight:850!important;letter-spacing:.02em!important}
+ .page-card[data-pages~="deposit"] .amt-item{border-radius:14px!important;min-height:62px!important}
+ .page-card[data-pages~="deposit"] .amt-item.active{box-shadow:0 0 0 1px rgba(104,168,255,.55),0 12px 26px rgba(50,113,196,.16)!important}
+ @media(prefers-reduced-motion:reduce){button,.btn,[role="button"],.amt-item,.pay-item,.page-tab,.sq-home-quick-item{transition:none!important}}
+ `;
+ document.head.appendChild(style);
+ // Short Android haptic tick on deliberate taps; silently skip unsupported devices.
+ let lastPulse=0;
+ document.addEventListener('pointerdown',e=>{
+  const target=e.target&&e.target.closest&&e.target.closest('button,.btn,[role="button"],.amt-item,.pay-item,.page-tab,.sq-home-quick-item');
+  if(!target||target.disabled||target.getAttribute('aria-disabled')==='true')return;
+  const now=Date.now();if(now-lastPulse<65)return;lastPulse=now;
+  try{if(navigator.vibrate)navigator.vibrate(9);}catch(_){}
+ },{capture:true,passive:true});
+ const mask=document.getElementById('payMask');
+ if(mask){
+  const enhance=()=>{
+   if(!mask.classList.contains('show'))return;
+   const amount=document.getElementById('payAmount'),name=document.getElementById('payTipName'),order=document.getElementById('payOrderNo');
+   const method=document.getElementById('payName');
+   const modal=mask.querySelector('.modal');
+   if(!modal||!amount)return;
+   let summary=document.getElementById('sqPayOrderSummary');
+   if(!summary){summary=document.createElement('section');summary.id='sqPayOrderSummary';amount.parentElement.insertAdjacentElement('afterend',summary);}
+   const methodName=(method&&method.textContent.trim())||(name&&name.textContent.trim())||'已选支付方式';
+   const orderNo=order&&order.textContent.trim()||'生成中';
+   const amt=amount.textContent.trim()||'RM 0.00';
+   summary.innerHTML='<div class="sq-pay-row"><span>支付渠道</span><b></b></div><div class="sq-pay-row"><span>本次金额</span><b></b></div><div class="sq-pay-row"><span>订单编号</span><b></b></div><div class="sq-pay-local"><i></i><span>本地虚拟充值体验 · 不会连接银行、不会真实扣款</span></div>';
+   const vals=summary.querySelectorAll('.sq-pay-row b');if(vals[0])vals[0].textContent=methodName.replace(/收银台/g,'').trim();if(vals[1])vals[1].textContent=amt;if(vals[2])vals[2].textContent=orderNo;
+   const confirm=document.getElementById('payConfirm');if(confirm&&!confirm.disabled)confirm.textContent='确认并入账 · 虚拟体验';
+  };
+  new MutationObserver(enhance).observe(mask,{attributes:true,attributeFilter:['class']});
+  const payName=document.getElementById('payName'),payAmount=document.getElementById('payAmount'),payOrder=document.getElementById('payOrderNo');
+  [payName,payAmount,payOrder].filter(Boolean).forEach(el=>new MutationObserver(enhance).observe(el,{childList:true,subtree:true,characterData:true}));
+  enhance();
+ }
+})();
+
 })();
