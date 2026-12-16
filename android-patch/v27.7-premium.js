@@ -19,7 +19,7 @@ function watchFeed(el){
 }
 function bindFeeds(){feedIds.map($).filter(Boolean).forEach(watchFeed);}
 bindFeeds();
-new MutationObserver(bindFeeds).observe(document.documentElement,{childList:true,subtree:true});
+let feedBindQueued=false;new MutationObserver(()=>{if(feedBindQueued)return;feedBindQueued=true;requestAnimationFrame(()=>{feedBindQueued=false;bindFeeds();});}).observe(document.documentElement,{childList:true,subtree:true});
 document.addEventListener('submit',e=>{
  const f=e.target;if(!f||!f.matches('#sqChatForm,#sqChatGroupForm,#sqFriendForm'))return;
  const id=f.id==='sqChatForm'?'sqChatMessages':f.id==='sqChatGroupForm'?'sqChatGroupFeed':'sqFriendFeed';
@@ -56,7 +56,7 @@ document.head.appendChild(css);
   });
  };
  decorate();
- new MutationObserver(()=>{try{decorate();}catch(e){}}).observe(document.documentElement,{childList:true,subtree:true});
+ let avatarDecorateQueued=false;new MutationObserver(()=>{if(avatarDecorateQueued)return;avatarDecorateQueued=true;requestAnimationFrame(()=>{avatarDecorateQueued=false;try{decorate();}catch(e){}});}).observe(document.documentElement,{childList:true,subtree:true});
 }catch(e){console.warn('StarQuant avatar enhancement skipped',e);}})();
 
 /* Full mobile-first exchange and messenger layout */
@@ -113,7 +113,8 @@ let serial=0;const pending=new Map();
 window.__sqResolve=(id,raw)=>{const p=pending.get(id);if(!p)return;pending.delete(id);try{p(JSON.parse(raw));}catch(e){p({ok:false,error:'AI 返回格式错误'});}};
 window.__sqDownloadProgress=(pct,msg)=>{const s=$('sqNativeAiStatus');if(s)s.textContent=msg;const b=$('sqNativeAiButton');if(b&&pct>=0)b.textContent=pct>=100?'AI 模型已就绪':'下载中 '+pct+'%';const f=$('sqNativeAiProgressFill');if(f&&pct>=0)f.style.width=Math.max(0,Math.min(100,pct))+'%';};
 function callNative(method,...args){return new Promise((resolve,reject)=>{const bridge=window.StarQuantAndroidBridge;if(!bridge||typeof bridge[method]!=='function'){reject(new Error('Android 本地 AI 引擎不可用'));return;}const id='sqai_'+Date.now()+'_'+(++serial);pending.set(id,r=>r&&r.ok?resolve(r):reject(new Error(r&&r.error||'本地 AI 操作失败')));try{bridge[method](...args,id);}catch(e){pending.delete(id);reject(e);}});}
-function status(){try{return window.StarQuantAndroidBridge?JSON.parse(window.StarQuantAndroidBridge.getStatus()):null;}catch(e){return null;}}\nfunction installUpdatePanel(){const page=$('sqSettingsPage'),grid=page&&page.querySelector('.sq-settings-grid');if(!grid||$('sqUpdatePanel'))return;const p=document.createElement('section');p.id='sqUpdatePanel';p.className='sq-settings-panel sq-settings-wide';p.style.cssText='border:1px solid rgba(111,163,226,.28);background:linear-gradient(145deg,#142640,#0a1423);border-radius:16px;padding:16px;margin:0 0 12px';p.innerHTML='<h3>⬆️ 应用更新</h3><p class=\"sq-settings-desc\">检查 StarQuant 新版本。覆盖安装不会主动清除账号、聊天记录或本地 AI 模型。</p><div class=\"sq-setting-row\"><span>当前版本</span><b id=\"sqCurrentVersion\">检查中…</b></div><p id=\"sqUpdateStatus\" style=\"font-size:12px;color:#9eb2ce;line-height:1.5\">点击检查更新以获取最新版本。</p><button type=\"button\" id=\"sqCheckUpdate\" class=\"btn btn-primary btn-lg\" style=\"width:100%;border-radius:12px\">检查更新</button><button type=\"button\" id=\"sqInstallUpdate\" class=\"btn btn-lg\" style=\"display:none;width:100%;margin-top:8px;border-radius:12px\">下载并安装更新</button>';grid.insertBefore(p,grid.firstChild);const check=$('sqCheckUpdate'),install=$('sqInstallUpdate'),statusText=$('sqUpdateStatus'),version=$('sqCurrentVersion');check.addEventListener('click',async()=>{check.disabled=true;statusText.textContent='正在检查 GitHub 最新版本…';try{const r=await callNative('checkUpdate');version.textContent=r.currentVersion||'未知';if(r.available){statusText.textContent='发现新版本：'+r.latestVersion+'。安装时 Android 会要求你确认。';install.style.display='block';}else{statusText.textContent='目前已经是最新版本。';install.style.display='none';}}catch(e){statusText.textContent='检查失败：'+e.message;}finally{check.disabled=false;}});install.addEventListener('click',async()=>{install.disabled=true;install.textContent='正在下载…';statusText.textContent='正在下载更新，请保持应用开启。';try{const r=await callNative('installUpdate');statusText.textContent='下载完成，已交给 Android 安装程序。请在系统弹窗中确认安装。';install.textContent='已提交安装';}catch(e){statusText.textContent='更新失败：'+e.message;install.disabled=false;install.textContent='重试下载并安装';}});}
+function status(){try{return window.StarQuantAndroidBridge?JSON.parse(window.StarQuantAndroidBridge.getStatus()):null;}catch(e){return null;}}
+function installUpdatePanel(){const page=$('sqSettingsPage'),grid=page&&page.querySelector('.sq-settings-grid');if(!grid||$('sqUpdatePanel'))return;const p=document.createElement('section');p.id='sqUpdatePanel';p.className='sq-settings-panel sq-settings-wide';p.style.cssText='border:1px solid rgba(111,163,226,.28);background:linear-gradient(145deg,#142640,#0a1423);border-radius:16px;padding:16px;margin:0 0 12px';p.innerHTML='<h3>⬆️ 应用更新</h3><p class=\"sq-settings-desc\">检查 StarQuant 新版本。覆盖安装不会主动清除账号、聊天记录或本地 AI 模型。</p><div class=\"sq-setting-row\"><span>当前版本</span><b id=\"sqCurrentVersion\">检查中…</b></div><p id=\"sqUpdateStatus\" style=\"font-size:12px;color:#9eb2ce;line-height:1.5\">点击检查更新以获取最新版本。</p><button type=\"button\" id=\"sqCheckUpdate\" class=\"btn btn-primary btn-lg\" style=\"width:100%;border-radius:12px\">检查更新</button><button type=\"button\" id=\"sqInstallUpdate\" class=\"btn btn-lg\" style=\"display:none;width:100%;margin-top:8px;border-radius:12px\">下载并安装更新</button>';grid.insertBefore(p,grid.firstChild);const check=$('sqCheckUpdate'),install=$('sqInstallUpdate'),statusText=$('sqUpdateStatus'),version=$('sqCurrentVersion');check.addEventListener('click',async()=>{check.disabled=true;statusText.textContent='正在检查 GitHub 最新版本…';try{const r=await callNative('checkUpdate');version.textContent=r.currentVersion||'未知';if(r.available){statusText.textContent='发现新版本：'+r.latestVersion+'。安装时 Android 会要求你确认。';install.style.display='block';}else{statusText.textContent='目前已经是最新版本。';install.style.display='none';}}catch(e){statusText.textContent='检查失败：'+e.message;}finally{check.disabled=false;}});install.addEventListener('click',async()=>{install.disabled=true;install.textContent='正在下载…';statusText.textContent='正在下载更新，请保持应用开启。';try{const r=await callNative('installUpdate');statusText.textContent='下载完成，已交给 Android 安装程序。请在系统弹窗中确认安装。';install.textContent='已提交安装';}catch(e){statusText.textContent='更新失败：'+e.message;install.disabled=false;install.textContent='重试下载并安装';}});}
 function installSettingsAiPanel(){
   const page=$('sqSettingsPage');
   const grid=page&&page.querySelector('.sq-settings-grid');
@@ -170,5 +171,35 @@ function marketContext(){
 window.__SQ_BUILD_MARKET_CONTEXT=marketContext;
 
 window.__SQ_NATIVE_AI_REPLY=async(question,conversation)=>{const st=status();if(!st||!st.installed)throw new Error('尚未安装本地 AI 模型');const history=(conversation||[]).slice(-11,-1).map(x=>({role:x.role==='user'?'user':'assistant',content:String(x.text||'').slice(0,1800)}));const enriched='【当前StarQuant应用上下文】\\n'+marketContext()+'\\n\\n【用户问题】\\n'+String(question||'');const r=await callNative('generate',enriched,JSON.stringify(history));if(!r.reply)throw new Error('AI 没有返回内容');return r.reply;};
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{installSettingsAiPanel();installUpdatePanel();},{once:true});else{installSettingsAiPanel();installUpdatePanel();}new MutationObserver(()=>{if(!$('sqNativeAiSettings'))installSettingsAiPanel();if(!$('sqUpdatePanel'))installUpdatePanel();}).observe(document.documentElement,{childList:true,subtree:true});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{installSettingsAiPanel();installUpdatePanel();},{once:true});else{installSettingsAiPanel();installUpdatePanel();}let settingsPanelQueued=false;new MutationObserver(()=>{if(settingsPanelQueued)return;settingsPanelQueued=true;requestAnimationFrame(()=>{settingsPanelQueued=false;if(!$('sqNativeAiSettings'))installSettingsAiPanel();if(!$('sqUpdatePanel'))installUpdatePanel();});}).observe(document.documentElement,{childList:true,subtree:true});
+
+/* V27.7 Premium overall polish: exchange rows, hierarchy, touch targets and safe-area layout. */
+(()=>{
+ const style=document.createElement('style');style.id='sq-v277-overall-upgrade';
+ style.textContent=`
+ #marketList .mkt{padding:12px 9px!important;margin:5px 0!important;border:1px solid rgba(132,166,211,.13)!important;border-radius:14px!important;background:linear-gradient(110deg,rgba(21,37,58,.72),rgba(11,20,33,.52))!important;gap:9px!important;min-height:64px!important;transition:background .18s,border-color .18s,transform .18s!important}
+ #marketList .mkt:active{transform:scale(.992)!important;background:rgba(49,83,125,.28)!important}
+ #marketList .mkt .logo{width:40px!important;height:40px!important;border-radius:13px!important;font-size:15px!important}
+ #marketList .mkt .mkt-name{font-size:13px!important;font-weight:760!important;letter-spacing:.01em!important}
+ #marketList .mkt .mkt-code{font-size:10px!important;opacity:.86}
+ #marketList .mkt .mkt-price{width:92px!important}
+ #marketList .mkt .mkt-p{font-size:13px!important;font-weight:820!important;letter-spacing:-.015em}
+ #marketList .mkt .mkt-c{font-size:10px!important;font-weight:650!important}
+ #marketList .mkt .mkt-spark{width:62px!important;opacity:.92}
+ #marketList .mkt .market-trade-entry{min-height:36px!important;padding:7px 10px!important;border-radius:10px!important;font-size:11px!important}
+ .page-card.is-visible,.sq-settings-panel{animation:sqPanelIn .22s ease-out both}
+ @keyframes sqPanelIn{from{opacity:.72;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+ .card,.sq-settings-panel,.sq-chat-panel{backface-visibility:hidden}
+ .page-tab,.sq-ig-top-tabs button,.sq-chat-compose button,.sq-group-compose button,.sq-friend-compose button{min-height:40px!important}
+ #authCard .auth-tabs button{min-height:42px!important}
+ #sqIGOverlay .sq-chat-compose input,#sqIGOverlay .sq-group-compose input,#sqIGOverlay .sq-friend-compose input{min-height:44px!important;padding:10px 12px!important}
+ #sqIGOverlay .sq-chat-send,#sqIGOverlay .sq-group-compose .sq-chat-send,#sqIGOverlay .sq-friend-compose .sq-chat-send{min-width:54px!important;min-height:42px!important;font-weight:760!important}
+ .sq-settings-panel h3{font-size:14px!important;letter-spacing:.01em}
+ .sq-settings-panel button{min-height:44px!important;font-weight:740!important}
+ .sq-setting-row{min-height:34px!important}
+ @media(max-width:420px){#marketList .mkt{gap:7px!important;padding:10px 7px!important}#marketList .mkt .mkt-spark{display:none!important}#marketList .mkt .mkt-price{width:88px!important}#marketList .mkt .market-trade-entry{padding:6px 8px!important}}
+ @media(prefers-reduced-motion:reduce){.page-card.is-visible,.sq-settings-panel{animation:none!important}button,.btn{transition:none!important}}
+ `;
+ document.head.appendChild(style);
+})();
 })();
