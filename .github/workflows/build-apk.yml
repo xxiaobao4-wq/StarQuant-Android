@@ -21,6 +21,8 @@ jobs:
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
     steps:
       - uses: actions/checkout@v4
+      - name: Validate Premium JavaScript syntax
+        run: node --check android-patch/v27.7-premium.js
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
